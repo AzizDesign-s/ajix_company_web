@@ -1,0 +1,157 @@
+/* Layout chrome animations. The global prefers-reduced-motion rule in
+   globals.css shortens these automatically. */
+
+@keyframes drawer-in-ltr {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes drawer-in-rtl {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* The mobile drawer slides in from the inline-end edge. */
+.drawer-panel[open] {
+  animation: drawer-in-ltr 300ms ease-in-out;
+}
+
+[dir='rtl'] .drawer-panel[open] {
+  animation-name: drawer-in-rtl;
+}
+
+/* Page transition: new page content fades and rises in (template.tsx). */
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.page-transition {
+  animation: page-enter 300ms cubic-bezier(0, 0, 0.2, 1) both;
+}
+
+/* Hero scroll cue: gentle bounce, fades in after the hero reveal. */
+@keyframes scroll-cue {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(8px);
+  }
+}
+
+.scroll-cue {
+  animation: scroll-cue 1.6s ease-in-out infinite;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.fade-in-late {
+  animation: fade-in 0.6s ease-out 1.2s both;
+}
+
+/* Pulsing rings behind CTA sections (each ring sets --ring-delay). */
+@keyframes ring-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 0.85;
+  }
+}
+
+.ring-breathe {
+  animation: ring-breathe 6s ease-in-out infinite;
+  animation-delay: var(--ring-delay, 0s);
+}
+
+/* Scroll reveals driven by <Reveal> (data-revealed on the wrapper).
+   Wipe direction follows reading direction. */
+.reveal-wipe {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 1.2s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+[dir='rtl'] .reveal-wipe {
+  clip-path: inset(0 0 0 100%);
+}
+
+.reveal-fade {
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.6s ease-out 0.9s,
+    transform 0.6s ease-out 0.9s;
+}
+
+/* Section headers: the Reveal element itself carries this class. */
+.reveal-rise {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 0.6s ease-out,
+    transform 0.6s ease-out;
+}
+
+/* Card grids: items rise in one after another (each sets --i). Items may be
+   direct children, or children of a display:contents list wrapper. */
+.reveal-stagger > :not(.contents),
+.reveal-stagger > .contents > * {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.6s ease-out,
+    transform 0.6s ease-out;
+  transition-delay: calc(var(--i, 0) * 100ms);
+}
+
+[data-revealed='true'] .reveal-wipe {
+  clip-path: inset(0 0 0 0);
+}
+
+[data-revealed='true'] .reveal-fade,
+.reveal-rise[data-revealed='true'],
+.reveal-stagger[data-revealed='true'] > :not(.contents),
+.reveal-stagger[data-revealed='true'] > .contents > * {
+  opacity: 1;
+  transform: none;
+}
+
+/* Without JavaScript the theme script never sets data-theme, and nothing
+   would trigger the reveals — show everything immediately instead. */
+:root:not([data-theme]) .reveal-wipe {
+  clip-path: none;
+}
+
+:root:not([data-theme]) .reveal-fade,
+:root:not([data-theme]) .reveal-rise,
+:root:not([data-theme]) .reveal-stagger > :not(.contents),
+:root:not([data-theme]) .reveal-stagger > .contents > * {
+  opacity: 1;
+  transform: none;
+}

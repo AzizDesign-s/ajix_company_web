@@ -15,6 +15,9 @@ export default defineConfig({
   use: {
     baseURL,
     trace: 'on-first-retry',
+    // Deterministic default: emulate a dark-mode device (the brand default).
+    // Theme tests override this per describe block.
+    colorScheme: 'dark',
   },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },

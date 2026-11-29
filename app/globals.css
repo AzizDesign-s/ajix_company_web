@@ -1,4 +1,322 @@
 @import 'tailwindcss';
 
-/* Design tokens, fonts and themes are ported from the reference design in
-   Sprint 05. This file intentionally contains only the Tailwind entry point. */
+/* Light-theme variant, e.g. `light:hidden`. The theme attribute is set on
+   <html> globally in Sprint 07; until then dark is the default. */
+@custom-variant light (&:where([data-theme='light'], [data-theme='light'] *));
+
+@theme {
+  /* ── Colors (dark is the default theme) ─────────────────────────── */
+  --color-background: #01040e;
+  --color-border: #0f1d3d;
+  --color-primary: #2563eb;
+  --color-violet: #4f46e5;
+  --color-cyan: #22d3ee;
+  --color-purple: #a855f7;
+  --color-blue-light: #60a5fa;
+  --color-foreground: #ffffff;
+  --color-card: #050d24;
+  --color-muted: #94a3b8;
+
+  /* Focus ring and secondary text. */
+  --color-ring: #22d3ee;
+  --color-muted-foreground: #94a3b8;
+
+  /* Text on brand-accent backgrounds (gradient/solid buttons). Stays white
+     in the light theme. */
+  --color-on-accent: #ffffff;
+
+  /* Section eyebrows: cyan on dark; primary on light (cyan fails contrast). */
+  --color-eyebrow: #22d3ee;
+
+  /* Hairline grid used by GridBackground. */
+  --color-grid-line: rgba(50, 57, 103, 0.3);
+
+  --color-success: #22c55e;
+  --color-warning: #f59e0b;
+  --color-danger: #ef4444;
+
+  /* ── Gradients (bg-gradient-primary, etc.) ───────────────────────── */
+  --background-image-gradient-primary: linear-gradient(
+    226deg,
+    #22d3ee 4.46%,
+    #2563eb 54.55%,
+    #4f46e5 95.54%
+  );
+  --background-image-gradient-secondary: linear-gradient(149deg, #60a5fa 9.71%, #2563eb 94.41%);
+  --background-image-gradient-surface: linear-gradient(315deg, #01040e 0%, #031032 100%);
+  --background-image-gradient-nav: linear-gradient(
+    315deg,
+    rgba(1, 4, 14, 0.6) 0%,
+    rgba(3, 16, 50, 0.6) 100%
+  );
+  --background-image-gradient-text: linear-gradient(90deg, #22d3ee, #2563eb, #4f46e5, #22d3ee);
+
+  /* ── Fonts (variables set by src/config/fonts.ts) ─────────────────
+     Latin face first, Arabic face second: the browser picks the right face
+     per glyph, so mixed English/Arabic text renders correctly. */
+  --font-heading: var(--font-amiri), var(--font-amiri-arabic), serif;
+  --font-body:
+    var(--font-public-sans), var(--font-plex-arabic), ui-sans-serif, system-ui, sans-serif;
+
+  /* ── Radius ──────────────────────────────────────────────────────── */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+
+  /* ── Shadows (glow style for the dark glass UI) ──────────────────── */
+  --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.4);
+  --shadow-glow-blue: 0 0 40px rgba(37, 99, 235, 0.25);
+  --shadow-glow-cyan: 0 0 40px rgba(34, 211, 238, 0.2);
+  --shadow-glow-violet: 0 0 40px rgba(79, 70, 229, 0.25);
+
+  /* ── Animations ──────────────────────────────────────────────────── */
+  --animate-float-slow: float 5s ease-in-out infinite;
+  --animate-float: float 4s ease-in-out infinite;
+  --animate-spotlight: spotlight 2s ease 0.75s 1 forwards;
+  --animate-spin-slow: spin-slow 3s linear infinite;
+  --animate-orbit: orbit-rotate 40s linear infinite;
+  --animate-orbit-reverse: orbit-counter-rotate 40s linear infinite;
+  --animate-border-rotate: spin-slow 6s linear infinite;
+  --animate-gradient-shift: gradient-shift 6s linear infinite;
+  --animate-card-spin: card-spin 14s linear infinite;
+  --animate-twinkle: twinkle 3s ease-in-out infinite;
+  --animate-morph-slow: spin 12s linear infinite;
+  --animate-morph-slow-reverse: spin-reverse 16s linear infinite;
+  --animate-morph-medium: spin 9s linear infinite;
+  --animate-core-spin: orbit-rotate 22s linear infinite;
+}
+
+@keyframes spin-reverse {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes orbit-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orbit-counter-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes card-spin {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(360deg);
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.3);
+  }
+}
+
+@keyframes gradient-shift {
+  to {
+    background-position: 200% center;
+  }
+}
+
+@property --angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes spotlight {
+  0% {
+    opacity: 0;
+    transform: translate(-72%, -62%) scale(0.5);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -40%) scale(1);
+  }
+}
+
+@keyframes spin-slow {
+  to {
+    --angle: 360deg;
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+/* ──────────────────────────────────────────────────────────────────────
+   LIGHT THEME — re-declares the colour tokens for any subtree (normally
+   <html>) carrying data-theme="light". Tailwind v4 utilities compile to
+   var() references, so every component re-themes with no changes.
+   ────────────────────────────────────────────────────────────────────── */
+:root {
+  color-scheme: dark;
+}
+
+[data-theme='light'] {
+  --color-background: #fbfbfd;
+  --color-card: #ffffff;
+  --color-border: #e4e7ef;
+  --color-foreground: #000614;
+  --color-muted: #5a6478;
+  --color-muted-foreground: #5a6478;
+  --color-ring: #2563eb;
+
+  --color-eyebrow: #2563eb;
+  --color-grid-line: rgba(100, 116, 160, 0.16);
+  --background-image-gradient-text: linear-gradient(90deg, #2563eb, #4f46e5, #7c3aed, #2563eb);
+
+  /* Status colours darkened so status text meets 4.5:1 on white. */
+  --color-success: #15803d;
+  --color-warning: #b45309;
+  --color-danger: #b91c1c;
+
+  --background-image-gradient-surface: linear-gradient(315deg, #ffffff 0%, #f3f5fa 100%);
+  --background-image-gradient-nav: linear-gradient(
+    315deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(243, 245, 250, 0.72) 100%
+  );
+
+  --shadow-card: 0 1px 2px rgba(10, 20, 50, 0.04), 0 8px 24px rgba(10, 20, 50, 0.06);
+  --shadow-glow-blue: 0 8px 32px rgba(37, 99, 235, 0.14);
+  --shadow-glow-cyan: 0 8px 32px rgba(34, 211, 238, 0.12);
+  --shadow-glow-violet: 0 8px 32px rgba(79, 70, 229, 0.14);
+
+  color-scheme: light;
+}
+
+html {
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-body);
+  /* `clip`, not `hidden`: prevents horizontal scroll without creating a
+     scroll container, so position: sticky keeps working. */
+  overflow-x: clip;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Above-the-fold entrance reveal, CSS-only so content paints before
+   hydration. Each element sets --reveal-delay for the stagger. */
+@keyframes hero-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.hero-reveal {
+  animation: hero-reveal 600ms cubic-bezier(0, 0, 0.2, 1) backwards;
+  animation-delay: var(--reveal-delay, 0ms);
+}
+
+@keyframes hero-reveal-scale {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.hero-reveal-scale {
+  animation: hero-reveal-scale 800ms cubic-bezier(0, 0, 0.2, 1) backwards;
+  animation-delay: var(--reveal-delay, 0ms);
+}
+
+/* Floating cards: each sets --float-delay / --float-distance so they do
+   not drift in lockstep. */
+@keyframes card-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, var(--float-distance, -12px), 0);
+  }
+}
+
+.card-float {
+  animation: card-float var(--float-duration, 7s) ease-in-out infinite;
+  animation-delay: var(--float-delay, 0s);
+}
+
+/* Pointer parallax: one listener writes --pointer-x/y; each layer
+   multiplies by its own --depth. Inert on touch devices. */
+.parallax-layer {
+  transform: translate3d(
+    calc(var(--pointer-x, 0) * var(--depth, 0) * 1px),
+    calc(var(--pointer-y, 0) * var(--depth, 0) * 1px),
+    0
+  );
+  transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: none), (pointer: coarse) {
+  .parallax-layer {
+    transform: none;
+  }
+}
+
+/* Connector lines draw in once, then stay. */
+@keyframes connector-draw {
+  from {
+    stroke-dashoffset: var(--dash, 400);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.connector-line {
+  stroke-dasharray: var(--dash, 400);
+  animation: connector-draw 1.6s ease-out 0.5s backwards;
+}

@@ -1,7 +1,11 @@
 import type { NextConfig } from 'next';
+import createNextIntlPlugin from 'next-intl/plugin';
 
-// Foundation config. Remote image hosts (company Sanity CDN) and security
-// headers are added in their own sprints (37 and 43).
+// Locale messages are loaded by src/i18n/request.ts (found automatically).
+const withNextIntl = createNextIntlPlugin();
+
+// Remote image hosts (company Sanity CDN), legacy redirects and security
+// headers are added in their own sprints (37, 39 and 43).
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
@@ -10,4 +14,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default withNextIntl(nextConfig);

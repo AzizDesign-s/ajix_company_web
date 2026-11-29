@@ -1,0 +1,376 @@
+{
+  "Common": {
+    "homeLabel": "AjiX Technologies home",
+    "skipToContent": "Skip to main content",
+    "close": "Close"
+  },
+  "Navigation": {
+    "primary": "Primary",
+    "mobile": "Mobile",
+    "menuTitle": "Site menu",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "services": "Services",
+    "products": "Products",
+    "work": "Our Work",
+    "industries": "Industries",
+    "insights": "Insights",
+    "about": "About",
+    "careers": "Careers",
+    "contact": "Contact Us",
+    "bookAppointment": "Book Appointment",
+    "privacyPolicy": "Privacy Policy",
+    "termsAndConditions": "Terms and Conditions",
+    "getQuote": "Get a Quote"
+  },
+  "Home": {
+    "hero": {
+      "badge": "B2B Software & Digital Solutions · UAE",
+      "title": "Software and Digital Solutions <highlight>That Move Your Business Forward</highlight>",
+      "description": "AjiX Technologies builds CRM and HRMS software, custom applications, websites, digital marketing and corporate design for businesses across the UAE.",
+      "cards": {
+        "products": {
+          "value": "CRM & HRMS",
+          "label": "In-house software products"
+        },
+        "languages": {
+          "value": "EN | AR",
+          "label": "Bilingual delivery"
+        }
+      },
+      "scroll": "Scroll"
+    },
+    "products": {
+      "eyebrow": "Products",
+      "title": "Software products for growing businesses",
+      "description": "Our own CRM and HRMS software, developed by the AjiX Technologies team.",
+      "explore": "Explore product"
+    },
+    "services": {
+      "eyebrow": "Services",
+      "title": "Services that cover the full digital journey",
+      "description": "From custom software and websites to digital marketing and corporate design, delivered by one team.",
+      "explore": "Explore service"
+    },
+    "industries": {
+      "eyebrow": "Industries",
+      "title": "Solutions for your industry",
+      "description": "Software and digital solutions shaped around the way businesses in these sectors operate.",
+      "viewAll": "View all industries"
+    },
+    "work": {
+      "eyebrow": "Our Work",
+      "title": "Selected work",
+      "description": "Case studies from projects delivered for our clients.",
+      "viewAll": "View all work",
+      "explore": "Read case study"
+    },
+    "process": {
+      "eyebrow": "How we work",
+      "title": "A clear process from idea to launch",
+      "description": "Every engagement follows the same four steps, so you always know what happens next.",
+      "steps": {
+        "discover": {
+          "title": "Discover",
+          "description": "We understand your goals, users and requirements."
+        },
+        "design": {
+          "title": "Design",
+          "description": "We plan the solution, user experience and visuals."
+        },
+        "build": {
+          "title": "Build",
+          "description": "We develop, test and review the work with you."
+        },
+        "launch": {
+          "title": "Launch & support",
+          "description": "We go live and keep improving after launch."
+        }
+      }
+    },
+    "technology": {
+      "eyebrow": "Technology",
+      "title": "Built with modern, proven technologies",
+      "description": "The tools and frameworks our team uses to design, build and manage digital products.",
+      "listLabel": "Technologies"
+    },
+    "why": {
+      "eyebrow": "Why AjiX",
+      "title": "Why work with AjiX Technologies",
+      "description": "What you can expect when you work with us.",
+      "pillars": {
+        "oneTeam": {
+          "title": "One team, end to end",
+          "description": "Software, websites, marketing and design from a single team, so nothing gets lost between suppliers."
+        },
+        "bilingual": {
+          "title": "English and Arabic",
+          "description": "Websites, interfaces and content delivered in both languages, with full right-to-left support."
+        },
+        "products": {
+          "title": "Our own products",
+          "description": "We build our own CRM and HRMS software, not only client projects."
+        },
+        "process": {
+          "title": "A clear, collaborative process",
+          "description": "Defined steps and regular reviews keep you informed from discovery to launch."
+        }
+      }
+    },
+    "insights": {
+      "eyebrow": "Insights",
+      "title": "Latest insights",
+      "description": "Articles, news and product updates from our team.",
+      "viewAll": "View all insights",
+      "read": "Read article"
+    },
+    "faq": {
+      "eyebrow": "FAQ",
+      "title": "Frequently asked questions",
+      "description": "Quick answers to the questions we hear most often.",
+      "items": {
+        "whatWeDo": {
+          "question": "What does AjiX Technologies do?",
+          "answer": "We build CRM and HRMS software, custom software, websites, digital marketing and corporate design for businesses."
+        },
+        "quote": {
+          "question": "How do I get a quote?",
+          "answer": "Use our <quote>Get a Quote</quote> form or email <mail>{email}</mail>. We reply with the next steps."
+        },
+        "appointment": {
+          "question": "Can I book a meeting or a product walkthrough?",
+          "answer": "Yes. Choose a time on our <booking>Book Appointment</booking> page."
+        },
+        "languages": {
+          "question": "Do you deliver in English and Arabic?",
+          "answer": "Yes. We deliver websites and content in both English and Arabic."
+        },
+        "customSoftware": {
+          "question": "Can you build software around our own processes?",
+          "answer": "Yes. That is exactly what our <service>custom software development</service> service is for."
+        }
+      }
+    }
+  },
+  "ServicesPage": {
+    "metaTitle": "Services",
+    "metaDescription": "Custom software, websites, digital marketing and corporate graphic design from AjiX Technologies.",
+    "eyebrow": "Services",
+    "title": "Services for every stage of your digital growth",
+    "description": "One team for custom software, corporate websites, digital marketing and corporate design.",
+    "listTitle": "All services",
+    "explore": "Explore service"
+  },
+  "ServiceDetail": {
+    "eyebrow": "Service",
+    "overview": "Overview",
+    "deliverables": "What you get",
+    "process": "How we deliver it",
+    "faq": "Questions about {service}",
+    "related": "Other services",
+    "explore": "Explore service",
+    "relatedWork": "Related work",
+    "readCaseStudy": "Read case study"
+  },
+  "ProductsPage": {
+    "metaTitle": "Products",
+    "metaDescription": "CRM and HRMS software developed by AjiX Technologies.",
+    "eyebrow": "Products",
+    "title": "Business software products",
+    "description": "Our own CRM and HRMS software, developed by the AjiX Technologies team.",
+    "listTitle": "All products",
+    "explore": "Explore product"
+  },
+  "ProductDetail": {
+    "eyebrow": "Product",
+    "overview": "Overview",
+    "related": "Other products",
+    "explore": "Explore product"
+  },
+  "ProductStatus": {
+    "label": "Status",
+    "concept": "Concept",
+    "development": "In development",
+    "beta": "Beta",
+    "live": "Available now"
+  },
+  "ProductCta": {
+    "requestDemo": "Request a Demo",
+    "requestPreviewDemo": "Request a Preview Demo",
+    "previewNote": "This product is in development. A preview demo shows the work in progress, not a finished release."
+  },
+  "Industries": {
+    "items": {
+      "automotive": {
+        "title": "Automotive",
+        "description": "Dealerships, rentals and automotive service businesses."
+      },
+      "realEstate": {
+        "title": "Real Estate & Property",
+        "description": "Developers, brokers and property management companies."
+      },
+      "hospitality": {
+        "title": "Hospitality",
+        "description": "Hotels, restaurants and tourism businesses."
+      },
+      "retail": {
+        "title": "Retail",
+        "description": "Retail stores and multi-branch retail businesses."
+      },
+      "interiorDesign": {
+        "title": "Interior Design",
+        "description": "Interior design and fit-out companies."
+      }
+    }
+  },
+  "DesignSystem": {
+    "metaTitle": "Design system"
+  },
+  "MegaMenu": {
+    "services": {
+      "intro": "Software, websites, marketing and design delivered by one team.",
+      "viewAll": "View all services",
+      "ctaTitle": "Not sure which service fits?",
+      "ctaText": "Tell us about your project and we will recommend an approach."
+    },
+    "products": {
+      "intro": "Business software products from AjiX Technologies.",
+      "viewAll": "View all products",
+      "ctaTitle": "See a product in action",
+      "ctaText": "Book an appointment for a guided product walkthrough."
+    },
+    "items": {
+      "customSoftware": {
+        "title": "Custom Software Development",
+        "description": "Software built around your business processes."
+      },
+      "customWebsites": {
+        "title": "Custom Website Solutions",
+        "description": "Corporate websites designed and developed for your brand."
+      },
+      "uiUxDesign": {
+        "title": "UI/UX & Product Design",
+        "description": "User research, interface design and design systems for digital products."
+      },
+      "digitalMarketing": {
+        "title": "Digital Marketing",
+        "description": "Digital campaigns to grow your reach and enquiries."
+      },
+      "graphicDesign": {
+        "title": "Corporate Graphic Design",
+        "description": "Brand and marketing visuals for your company."
+      },
+      "crm": {
+        "title": "CRM Software",
+        "description": "Customer relationship management software."
+      },
+      "hrms": {
+        "title": "HRMS Software",
+        "description": "Human resource management software."
+      },
+      "compare": {
+        "title": "Compare products",
+        "description": "See which product fits your team."
+      }
+    }
+  },
+  "Search": {
+    "label": "Search",
+    "open": "Search the site",
+    "dialogTitle": "Search",
+    "placeholder": "Search services, products and insights",
+    "submit": "Search",
+    "shortcutHint": "Tip: press Ctrl+K (⌘K on Mac) to search from any page.",
+    "pageTitle": "Search",
+    "resultsFor": "Results for “{query}”",
+    "empty": "Enter a word or phrase to search the site.",
+    "comingSoon": "Full site search is coming soon. In the meantime, browse our services and products from the menu."
+  },
+  "Footer": {
+    "intro": "AjiX Technologies is a B2B software and digital solutions company for businesses in the UAE.",
+    "navLabel": "Footer",
+    "legalLabel": "Legal",
+    "company": "Company",
+    "getInTouch": "Get in touch",
+    "copyright": "© {year} AjiX Technologies. All rights reserved.",
+    "backToTop": "Back to top"
+  },
+  "Breadcrumbs": {
+    "label": "Breadcrumb",
+    "home": "Home"
+  },
+  "Cta": {
+    "eyebrow": "Let's work together",
+    "title": "Have a project in mind?",
+    "description": "Tell us what you need and our team will get back to you with the next steps."
+  },
+  "Forms": {
+    "optional": "(optional)"
+  },
+  "Language": {
+    "switchHint": "Switch language"
+  },
+  "Theme": {
+    "label": "Theme",
+    "current": "Theme: {mode}",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "Metadata": {
+    "title": "AjiX Technologies",
+    "description": "AjiX Technologies builds CRM and HRMS software, custom applications, websites, digital marketing and corporate design for businesses in the UAE."
+  },
+  "Foundation": {
+    "eyebrow": "Design foundation",
+    "title": "AjiX <highlight>Technologies</highlight>",
+    "description": "Brand tokens, typography and theme-aware surfaces. Company pages are added in later sprints.",
+    "tokensTitle": "Brand tokens",
+    "surfaceTitle": "Card surface",
+    "surfaceText": "Theme-aware surface with border, card shadow and the primary gradient."
+  },
+  "Preview": {
+    "title": "Reusable components",
+    "badge": "Component preview",
+    "breadcrumbsTitle": "Breadcrumbs",
+    "languageTitle": "Language",
+    "languageText": "Opens the same page in the other language.",
+    "formattingTitle": "Formatting (Dubai time, Western digits)",
+    "sampleDate": "Sample date",
+    "sampleAmount": "Sample amount",
+    "sampleNumber": "Sample number",
+    "themeTitle": "Theme",
+    "buttonsTitle": "Buttons",
+    "getQuote": "Get a Quote",
+    "bookAppointment": "Book Appointment",
+    "requestDemo": "Request a Demo",
+    "cardTitle": "Spotlight card",
+    "cardText": "Move the pointer over this card to see the tracked glow. Used for services, products and industries.",
+    "statLabel": "Sample metric (placeholder)",
+    "formTitle": "Form controls",
+    "formLegend": "Sample enquiry fields",
+    "nameLabel": "Full name",
+    "emailLabel": "Work email",
+    "emailHint": "We only use this to reply to your enquiry.",
+    "emailError": "Enter a valid work email address.",
+    "serviceLabel": "Service",
+    "servicePlaceholder": "Select a service",
+    "serviceCustomSoftware": "Custom Software Development",
+    "serviceWebsites": "Custom Website Solutions",
+    "serviceMarketing": "Digital Marketing",
+    "serviceDesign": "Corporate Graphic Design",
+    "messageLabel": "Message",
+    "consentLabel": "I agree that AjiX Technologies may contact me about this enquiry.",
+    "feedbackTitle": "Feedback messages",
+    "successMessage": "Your enquiry was received.",
+    "errorMessage": "Something went wrong. Please try again.",
+    "dialogTitle": "Sample dialog",
+    "dialogOpen": "Open dialog",
+    "dialogBody": "Native dialog with focus trapping, Escape to close and focus returned to the opening button."
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "description": "The page you are looking for does not exist or has moved.",
+    "home": "Go to the homepage"
+  }
+}

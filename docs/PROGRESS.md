@@ -2,41 +2,72 @@
 
 # Progress tracker
 
-Status: 1/48 sprints completed. Current authorized sprint: 02. Design reference (read-only): https://github.com/AzizDesign-s/ajix_tech_web at f930ce20beeeb382d4269ecce0d900cfb79cbfb7. Target repo: https://github.com/AzizDesign-s/ajix_company_web (public as of 2026-11-29; private recommended). Local root: E:\Portfolio-Project\ajix-company-web.
+Status: 20/48 sprints completed (Phases 01–05 complete). Current authorized sprint: 21. Design reference (read-only): https://github.com/AzizDesign-s/ajix_tech_web at f930ce20beeeb382d4269ecce0d900cfb79cbfb7. Target repo: https://github.com/AzizDesign-s/ajix_company_web. Local root: E:\Portfolio-Project\ajix-company-web.
 
 ## Confirmed decisions
 - 2026-11-29: Do not clone or import the portfolio repository or its history. Build a new website from scratch; reuse the old design by delivering rewritten files per sprint from the pinned reference commit.
 - Never reuse the portfolio Sanity project ID (w5fmyzqc) or its dataset, environment values, resume, avatar, Person schema or personal copy.
-- 2026-11-29 (Sprint 02): next 16.4.6 (npm latest at time of check) and react/react-dom 19.2.4 pinned to match the reference; Playwright bundled Chromium; LF line endings; Markdown planning docs excluded from Prettier; site noindex until launch approval.
+- Sprint 02: next 16.4.6 and react/react-dom 19.2.4 pinned; Playwright bundled Chromium; LF line endings; Markdown docs excluded from Prettier; site noindex until launch approval.
+- Sprint 02: Preview strategy = local production preview only; no hosting account or paid plan. Hosted preview decided before first needed, at the latest Sprint 44.
+- Sprint 03: next-intl 4.16.2; every URL prefixed /en or /ar; root negotiates browser language with English fallback; Arabic uses English slugs; one CMS document with en/ar fields and an Arabic translation state; ajixtech.com currently serves the portfolio, so legacy redirects are required.
+- Sprint 04: @axe-core/playwright for automated WCAG 2.2 AA checks; react-icons and Three.js packages not carried over.
+- Sprint 05: Fonts — Amiri headings, Public Sans English body, IBM Plex Sans Arabic Arabic body. Design tokens ported unchanged; original logo SVGs and favicon reused.
+- Sprint 06: Primitives with logical properties; locale-aware links; light-theme status colours darkened.
+- Sprint 07: Theme default = system; icon button + menu in navbar, segmented row in drawer; custom theme store; localStorage "ajix-theme".
+- Sprint 08: Western digits; Asia/Dubai; format presets; "عربي"/"EN" switcher; typed messages; Arabic typography rules; cookie NEXT_LOCALE.
+- Sprint 09: Navbar = Services, Products, Our Work, Industries, Insights, About; header CTA Get a Quote → /contact; navbar max-w-6xl.
+- Sprint 10: Products = CRM Software, HRMS Software, Compare; menus open on click/keyboard only; native-dialog mobile drawer.
+- Sprint 11: hello@ajixtech.com confirmed operational; tagline "A Journey Into Experience"; four-column footer with original grid + wordmark; social links hidden until verified; CTA convention.
+- Sprint 12: Search = navbar icon + dialog (Ctrl/⌘+K) and drawer field; /search shell noindex; CSS page transition; section header reveals; reduced motion verified; back to top in footer.
+- Sprint 13: Hero headline and copy approved; non-numeric stat cards; theme-aware orbit; component preview at hidden /design-system (removed in Sprint 44).
+- Sprint 14: Homepage products and services cards linking to detail pages.
+- Sprint 15: Industries = Automotive, Real Estate & Property, Hospitality, Retail, Interior Design; Our Work hidden until approved case studies; process Discover → Design → Build → Launch & support; technology badges (text only).
+- Sprint 16: "Why AjiX" pillars; 5 approved homepage FAQs; Insights teaser hidden until published; final ContactCta.
+- Sprint 17: Content repositories over local CMS-shaped content (src/content → src/lib/content); /services listing and /services/[slug] template; dynamicParams = false. INTERIM: missing Arabic falls back to English with lang="en" until Sprint 38.
+- Sprint 18–19: Approved English content for all five services; UI/UX & Product Design confirmed as standalone (slug ui-ux-product-design).
+- Sprint 20: Contextual quote contract /contact?service=<slug> and ?product=<slug> via quoteLinkFor(); case studies render only when publicationApproved; buildPageMetadata() (canonical, hreflang en/ar/x-default, Open Graph en_AE/ar_AE, Twitter). Language switcher uses a full page load (plain <a> via getPathname) to avoid client re-render of the theme script.
+- Sprint 21: Product release status confirmed: CRM = development, HRMS = development; both demo-eligible. Status logic: concept → no demo; development → "Request a Preview Demo" with a work-in-progress note; beta/live → "Request a Demo". Status badges on homepage, /products and detail pages. Products content in src/content/products.ts, read through src/lib/content/products.ts. /products listing and /products/[slug] template (header with status, Get a Quote → ?product=<slug>, preview demo → /book-appointment, optional overview, other products, CTA).
 
 ## Open decisions
-- Actual legal company name, UAE registration/location and corporate mailbox readiness.
-- Product feature inventory, release status, real screenshots, demos, pricing and login URLs.
-- UI/UX as standalone service or included in software/web services.
-- Verified company social links, WhatsApp number and Calendly event URLs.
+- Actual legal company name, UAE registration/location.
+- Product feature/module inventory (verified only), real screenshots, pricing, login URLs and product brand names — Sprints 22–23.
+- Verified company figures (years, projects, clients) to replace the non-numeric hero cards.
+- Approved case studies, testimonials and client logos.
+- Verified company social links, WhatsApp number and Calendly event URLs (incl. a preview-demo event type).
 - Approved portfolio migration assets and ownership/permissions; preserve original portfolio.
-- Arabic translations and font approval; company profile/brochures; legal review.
-- Provider plans and budget; separate company Sanity and private data environments.
+- Arabic translations (all current Arabic strings are unapproved drafts); company profile/brochures; legal review.
+- Social sharing image (Open Graph) — Sprint 38.
+- Provider plans and budget; separate company Sanity and private data environments (private store decided in Sprint 34).
 - Target repository visibility (recommended private).
-- Hosted preview strategy (recommended: local preview only for now; Vercel Hobby likely not permitted for commercial use).
-- What ajixtech.com currently serves (portfolio config defaults to it); affects launch/redirects.
-- Reuse permission for client project images from the portfolio.
+- Future hosting provider for previews and production (Vercel Hobby likely not permitted for commercial use).
+- GitHub Actions CI (free tier) — not yet answered.
+- Untranslated Arabic content: hide on /ar or show English (Sprint 38).
+- Where the personal portfolio lives after launch; fate of /resume/resume.pdf (before Sprint 39).
+- Gradient text contrast (gradient buttons; StatCard gradient values in light theme) — review in Sprint 42.
+- Page transition also plays on first load (may slightly delay LCP) — measure in Sprint 43.
 
-## Sprint 01 — COMPLETE (2026-11-29)
-Approved scope: source audit, repo isolation, baseline inventory, reuse map, risks; no feature code.
-Source/target revision: reference f930ce2; fresh local repository, first docs commit pushed to origin/main.
-Changed files: docs/PROGRESS.md.
-Audit summary: reference stack Next 16.4.6, React 19.2.4, TS strict, Tailwind v4, framer-motion 12, lucide-react, cva/clsx/tailwind-merge, Zod 4, Resend 6, Sanity client 8, Playwright + axe, ESLint 9 flat config, Prettier + tailwind plugin. Reuse: tokens/animations, Button, SectionHeader, OrbitVisual, Spotlight, GridBackground, GlowBadge, StatCard, Magnetic, ScrollIndicator, footer wordmark/grid/back-to-top, consent + analytics gating, contact validation/Resend pattern, revalidate webhook, ESLint/Prettier config. Exclude: personal content, resume, availability badge, AIRA placeholders, 3D globe, tools marquee, portfolio Sanity config. Risks: route-group theme lock, no i18n/RTL, in-memory rate limiting, no lead persistence, no security headers, Latin-only font subsets.
-Commands and actual outcomes: git 2.54.0, node v22.14.0, npm 10.9.2, git user configured (user output). Local .git with main and origin/main refs verified by read-only inspection.
-Decisions / blockers / skipped checks: none blocking.
+## Phase 01 — COMPLETE (2026-11-29)
+- Sprints 01–04: audit, fresh repository, Next.js foundation, locale routing, conventions, content contracts, docs, baseline tests.
 
-## Sprint 02 — CODE DELIVERED / AWAITING USER VERIFICATION
-Approved scope: safe target setup, npm lockfile, environment examples, baseline commands and preview strategy.
-Changed files: package.json, .gitattributes, .gitignore, .env.example, tsconfig.json, next.config.ts, postcss.config.mjs, eslint.config.mjs, .prettierrc.json, .prettierignore, .husky/pre-commit, src/config/site.ts, app/globals.css, app/layout.tsx, app/page.tsx, playwright.config.ts, tests/e2e/smoke.spec.ts, README-SETUP.md, docs/PROGRESS.md. Generated by user: package-lock.json.
-Commands and actual outcomes: pending (npm install, playwright install, format, typecheck, lint, format:check, build, test:e2e, npm audit).
-Manual checks: pending (localhost:3000 renders foundation page).
-Decisions / blockers / skipped checks: preview strategy awaiting user answer.
-Next sprint (not authorized until user approves): 03 — routing, folder conventions, public/private boundaries, content contracts and migration plan.
+## Phase 02 — COMPLETE (2026-11-29)
+- Sprints 05–08: tokens, fonts, logo, primitives, global theme, i18n formatting and language switcher.
+
+## Phase 03 — COMPLETE (2026-11-29)
+- Sprints 09–12: navbar, mega menus, drawer, footer, breadcrumbs, CTA conventions, search shell, back to top, transitions, reduced motion.
+
+## Phase 04 — COMPLETE (2026-11-29)
+- Sprints 13–16: corporate homepage.
+
+## Phase 05 — COMPLETE (2026-11-29)
+- Sprints 17–20: services listing and detail template, approved content for five services (UI/UX added), contextual quotes, related-work wiring, page metadata. Sprint 20 fixes: caseStudies type guard; full-page language switch. Evidence: user confirmation ("all good"); no local test-results file present at check time.
+
+## Phase 06 — in progress
+## Sprint 21 — CODE DELIVERED / AWAITING USER VERIFICATION
+Approved scope: product listing, status logic and reusable detail template.
+Changed files: src/content/products.ts; src/lib/content/{productStatus,products}.ts; src/components/shared/productStatusBadge.tsx; src/components/sections/home/{offeringCard,productsSection}.tsx; src/components/shared/pageHeader.tsx; app/[locale]/products/page.tsx; app/[locale]/products/[slug]/page.tsx; messages/en.json and messages/ar.json (ProductsPage, ProductDetail, ProductStatus, ProductCta); tests/e2e/products.spec.ts; docs/PROGRESS.md.
+Commands and actual outcomes: pending.
+Manual checks: pending (badges on home/listing/detail, preview-demo button and note, EN/AR, both themes, phone width).
+Next sprint (not authorized until user approves): 22 — CRM showcase with verified features and status.
 
 ## Sprint record template
 Sprint / status:

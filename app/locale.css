@@ -1,0 +1,16 @@
+/* Locale typography. Unlayered on purpose: unlayered rules win over
+   Tailwind's layered utilities, so these apply even where a component uses
+   tracking-* or uppercase classes. */
+
+/* Arabic is a joined (cursive) script: letter-spacing breaks the joins and
+   uppercase has no meaning. */
+:lang(ar),
+:lang(ar) * {
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* Arabic glyphs need slightly more line height for readability. */
+body:lang(ar) {
+  line-height: 1.7;
+}
