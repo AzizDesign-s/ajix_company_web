@@ -112,6 +112,10 @@ export interface Product extends SluggedDocument {
   name: LocalizedString;
   tagline: LocalizedString;
   summary: LocalizedString;
+  /** Short "best for" line used on the comparison page. */
+  bestFor?: LocalizedString;
+  /** Short outcome line used on the comparison page. */
+  helpsYou?: LocalizedString;
   body: LocalizedRichText;
   status: ProductStatus;
   demoEligible: boolean;
@@ -167,22 +171,27 @@ export interface Insight extends SluggedDocument {
   body: LocalizedRichText;
   category: InsightCategory;
   coverImage?: ImageAsset;
+  /** Optional individual byline; defaults to the company team. */
   authorName?: string;
+  /** Only approved posts are rendered. */
+  publicationApproved: boolean;
   publishedAt: string;
 }
-
 export type EmploymentType = 'fullTime' | 'partTime' | 'contract' | 'internship';
+
+/** Stable department keys (labels live in messages: CareersPage.departments). */
+export type JobDepartment = 'engineering' | 'design' | 'marketing' | 'sales' | 'operations';
 
 export interface Job extends SluggedDocument {
   _type: 'job';
   title: LocalizedString;
-  department: LocalizedString;
+  department: JobDepartment;
   location: LocalizedString;
   employmentType: EmploymentType;
   summary: LocalizedString;
   body: LocalizedRichText;
   status: 'open' | 'closed';
-  /** ISO date. Expired jobs are treated as closed. */
+  /** ISO date-time (e.g. 2026-12-31T23:59:59+04:00). Expired jobs are treated as closed. */
   closesAt?: string;
   publishedAt: string;
 }
@@ -221,4 +230,26 @@ export interface SiteSettings extends BaseDocument {
     platform: string;
     url: string;
   }[];
+}
+
+export interface TeamMember extends BaseDocument {
+  _type: 'teamMember';
+  name: LocalizedString;
+  role: LocalizedString;
+  photo?: ImageAsset;
+  /** Must be true before a person can be published. */
+  consentConfirmed: boolean;
+  order: number;
+}
+
+export interface ClientLogo extends BaseDocument {
+  _type: 'clientLogo';
+  companyName: string;
+  /** Path or asset reference to the approved logo file (SVG/PNG). */
+  logoRef: string;
+  width: number;
+  height: number;
+  /** Must be true (client permission) before a logo can be published. */
+  consentConfirmed: boolean;
+  order: number;
 }

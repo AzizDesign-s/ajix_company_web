@@ -14,3 +14,5 @@ studio
 docs
 references
 *.md
+
+.data

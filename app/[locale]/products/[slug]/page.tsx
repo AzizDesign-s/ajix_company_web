@@ -1,10 +1,13 @@
 import type { CSSProperties } from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Download } from 'lucide-react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Section } from '@/components/layout/section';
 import { OfferingCard } from '@/components/sections/home/offeringCard';
+import { ProductDemoSection } from '@/components/sections/products/productDemoSection';
+import { ProductFeatures } from '@/components/sections/products/productFeatures';
+import { ProductScreenshots } from '@/components/sections/products/productScreenshots';
 import { ContactCta } from '@/components/shared/contactCta';
 import { PageHeader } from '@/components/shared/pageHeader';
 import { ProductStatusBadge } from '@/components/shared/productStatusBadge';
@@ -12,7 +15,7 @@ import { Reveal } from '@/components/shared/reveal';
 import { RichText } from '@/components/shared/richText';
 import { SectionHeader } from '@/components/shared/sectionHeader';
 import { Button } from '@/components/ui/button';
-import { ctaLinks, quoteLinkFor } from '@/config/cta';
+import { quoteLinkFor } from '@/config/cta';
 import { dynamicRoutes, staticRoutes } from '@/config/routes';
 import { resolveLocale } from '@/i18n/params';
 import { getAllProducts, getProductBySlug, getProductSlugs } from '@/lib/content/products';
@@ -23,8 +26,8 @@ type ProductPageProps = {
   params: Promise<{ locale: string; slug: string }>;
 };
 
-// Only confirmed products exist; any other slug (including "compare" until
-// its static page ships in Sprint 24) is a 404.
+// Only confirmed products exist; any other slug is a 404. ("compare" is a
+// separate static route and takes precedence.)
 export const dynamicParams = false;
 
 export function generateStaticParams() {
@@ -44,8 +47,8 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   });
 }
 
-// Reusable product detail template (Sprint 21). Modules, screenshots and
-// FAQs are added in Sprints 22–24 with verified content only.
+// Reusable product detail template. Every section after the header is
+// optional and renders only with verified (or clearly labelled) content.
 export default async function ProductPage({ params }: ProductPageProps) {
   const locale = await resolveLocale(params);
   setRequestLocale(locale);
@@ -58,6 +61,12 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const n = await getTranslations('Navigation');
   const related = getAllProducts(locale).filter((item) => item.slug !== product.slug);
   const quoteHref = quoteLinkFor({ product: product.slug });
+  const showScreenshots = product.screenshots.length > 0 || product.screenshotPlaceholders > 0;
+
+  const notes = [
+    product.demoCta === 'requestPreviewDemo' ? c('previewNote') : null,
+    product.brochure?.isPlaceholder ? t('brochurePlaceholder') : null,
+  ].filter((note): note is string => note !== null);
 
   return (
     <main id="main-content" lang={product.lang}>
@@ -82,13 +91,32 @@ export default async function ProductPage({ params }: ProductPageProps) {
               {n('getQuote')}
             </Button>
             {product.demoCta && (
-              <Button variant="surface" size="md" href={ctaLinks.requestDemo}>
+              <Button variant="surface" size="md" href={product.demoHref}>
                 {c(product.demoCta)}
+              </Button>
+            )}
+            {product.brochure && (
+              <Button
+                variant="surface"
+                size="md"
+                href={product.brochure.href}
+                download
+                icon={<Download size={16} aria-hidden="true" />}
+              >
+                {t('downloadBrochure')}
               </Button>
             )}
           </>
         }
-        note={product.demoCta === 'requestPreviewDemo' ? c('previewNote') : undefined}
+        note={
+          notes.length > 0 ? (
+            <div className="flex flex-col gap-1">
+              {notes.map((note) => (
+                <p key={note}>{note}</p>
+              ))}
+            </div>
+          ) : undefined
+        }
       />
 
       {product.body.length > 0 && (
@@ -96,6 +124,23 @@ export default async function ProductPage({ params }: ProductPageProps) {
           <SectionHeader titleId="product-overview-title" title={t('overview')} />
           <RichText blocks={product.body} className="mt-8 max-w-3xl" />
         </Section>
+      )}
+
+      {product.modules.length > 0 && (
+        <ProductFeatures
+          modules={product.modules}
+          note={product.status === 'development' ? t('developmentNote') : undefined}
+        />
+      )}
+
+      <ProductDemoSection slug={product.slug} />
+
+      {showScreenshots && (
+        <ProductScreenshots
+          productName={product.name}
+          screenshots={product.screenshots}
+          placeholders={product.screenshotPlaceholders}
+        />
       )}
 
       {related.length > 0 && (

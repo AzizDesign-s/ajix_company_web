@@ -2,11 +2,11 @@
 
 # Progress tracker
 
-Status: 20/48 sprints completed (Phases 01–05 complete). Current authorized sprint: 21. Design reference (read-only): https://github.com/AzizDesign-s/ajix_tech_web at f930ce20beeeb382d4269ecce0d900cfb79cbfb7. Target repo: https://github.com/AzizDesign-s/ajix_company_web. Local root: E:\Portfolio-Project\ajix-company-web.
+Status: 29/48 sprints completed (Phases 01–07 complete). Current authorized sprint: 30. Design reference (read-only): https://github.com/AzizDesign-s/ajix_tech_web at f930ce20beeeb382d4269ecce0d900cfb79cbfb7. Target repo: https://github.com/AzizDesign-s/ajix_company_web. Local root: E:\Portfolio-Project\ajix-company-web.
 
 ## Confirmed decisions
 - 2026-11-29: Do not clone or import the portfolio repository or its history. Build a new website from scratch; reuse the old design by delivering rewritten files per sprint from the pinned reference commit.
-- Never reuse the portfolio Sanity project ID (w5fmyzqc) or its dataset, environment values, resume, avatar, Person schema or personal copy.
+- Never reuse the portfolio Sanity project ID (w5fmyzqc) or its dataset, environment values, resume, Person schema or personal copy. (Exceptions approved by the owner: founder photo, Sprint 25; approved project covers, Sprint 26.)
 - Sprint 02: next 16.4.6 and react/react-dom 19.2.4 pinned; Playwright bundled Chromium; LF line endings; Markdown docs excluded from Prettier; site noindex until launch approval.
 - Sprint 02: Preview strategy = local production preview only; no hosting account or paid plan. Hosted preview decided before first needed, at the latest Sprint 44.
 - Sprint 03: next-intl 4.16.2; every URL prefixed /en or /ar; root negotiates browser language with English fallback; Arabic uses English slugs; one CMS document with en/ar fields and an Arabic translation state; ajixtech.com currently serves the portfolio, so legacy redirects are required.
@@ -20,24 +20,32 @@ Status: 20/48 sprints completed (Phases 01–05 complete). Current authorized sp
 - Sprint 11: hello@ajixtech.com confirmed operational; tagline "A Journey Into Experience"; four-column footer with original grid + wordmark; social links hidden until verified; CTA convention.
 - Sprint 12: Search = navbar icon + dialog (Ctrl/⌘+K) and drawer field; /search shell noindex; CSS page transition; section header reveals; reduced motion verified; back to top in footer.
 - Sprint 13: Hero headline and copy approved; non-numeric stat cards; theme-aware orbit; component preview at hidden /design-system (removed in Sprint 44).
-- Sprint 14: Homepage products and services cards linking to detail pages.
-- Sprint 15: Industries = Automotive, Real Estate & Property, Hospitality, Retail, Interior Design; Our Work hidden until approved case studies; process Discover → Design → Build → Launch & support; technology badges (text only).
-- Sprint 16: "Why AjiX" pillars; 5 approved homepage FAQs; Insights teaser hidden until published; final ContactCta.
-- Sprint 17: Content repositories over local CMS-shaped content (src/content → src/lib/content); /services listing and /services/[slug] template; dynamicParams = false. INTERIM: missing Arabic falls back to English with lang="en" until Sprint 38.
-- Sprint 18–19: Approved English content for all five services; UI/UX & Product Design confirmed as standalone (slug ui-ux-product-design).
-- Sprint 20: Contextual quote contract /contact?service=<slug> and ?product=<slug> via quoteLinkFor(); case studies render only when publicationApproved; buildPageMetadata() (canonical, hreflang en/ar/x-default, Open Graph en_AE/ar_AE, Twitter). Language switcher uses a full page load (plain <a> via getPathname) to avoid client re-render of the theme script.
-- Sprint 21: Product release status confirmed: CRM = development, HRMS = development; both demo-eligible. Status logic: concept → no demo; development → "Request a Preview Demo" with a work-in-progress note; beta/live → "Request a Demo". Status badges on homepage, /products and detail pages. Products content in src/content/products.ts, read through src/lib/content/products.ts. /products listing and /products/[slug] template (header with status, Get a Quote → ?product=<slug>, preview demo → /book-appointment, optional overview, other products, CTA).
+- Sprint 14–16: Homepage sections (products, services, industries, work, process, technology, why AjiX, FAQ, CTA); Insights hidden until published.
+- Sprint 17–20: Services listing/detail with approved content for five services; contextual quote contract (?service / ?product); buildPageMetadata(); full-page language switch.
+- Sprint 21–24: Products (CRM, HRMS) in development with preview demos; verified modules; labelled screenshot and brochure placeholders (src/content/productMedia.ts); comparison page; labelled synthetic demos; booking contract /book-appointment?product=<slug>.
+- Sprint 25: About content approved; "Serving businesses across the UAE"; founder card "Abdul Aziz — Founder & CEO" with the approved portfolio photo.
+- Sprint 26: Four approved case studies (QR Ordering, Dubai Sky Taxi, Apex DriveOS, Albatographia) — summary, services, industry, cover; no outcomes or client names; /work archive with filters and /work/[slug] template; service Related work derived from case studies.
+- Sprint 27: Industry content approved for all five industries; /industries listing and /industries/[slug] pages.
+- Sprint 28: Company profile offered as a clearly labelled placeholder PDF (/downloads/company-profile.pdf, generated by scripts/createPlaceholderBrochures.mjs) on the About page and in the footer. Owner asked for dummy testimonials/logos; delivered as clearly labelled placeholders only (3 "Placeholder" testimonial cards, 6 "Client logo" tiles), never invented quotes, people or brands. Approved items go in src/content/testimonials.ts and src/content/clientLogos.ts (consentConfirmed required) and replace the placeholders automatically. Homepage trust section placed after Why AjiX.
+- Sprint 29: Careers uses labelled SAMPLE vacancies for layout preview (one open, one closed; ids in src/content/careersPlaceholders.ts; badged, always noindex). Closed/expired jobs keep their page with a closed notice, no apply action, noindex, excluded from listing. Listing filters: department, employment type, location, URL-synced, shown only with 2+ open roles. Job.department is a stable key. Careers intro copy is a draft pending owner approval.
+- Sprint 30: Job application form replaces the interim email apply. Storage = local private store behind an ApplicationStore interface (.data/applications/, git-ignored, outside public/; one folder per application with application.json + randomly named resume PDF; temp-write then rename). Fields: full name, email, phone (optional), LinkedIn/portfolio URL (optional), years of experience, current location, notice period, cover note (optional), resume PDF (required, max 5 MB, %PDF- signature checked), consent (required, versioned). Sample jobs accept test applications in labelled test mode (stored with test: true); closed jobs rejected (409). Retention 6 months (deleteAfter per record; expired records purged on each new submission), pending legal review. Idempotency key per form session; same-origin check, honeypot, in-memory rate limit (10 per 10 minutes). On-page confirmation with reference APP-XXXXXXXX; no email claim until Sprint 34. No new dependencies.
 
 ## Open decisions
 - Actual legal company name, UAE registration/location.
-- Product feature/module inventory (verified only), real screenshots, pricing, login URLs and product brand names — Sprints 22–23.
+- Verified outcomes and higher-resolution covers for the four case studies; owner to confirm the service/industry tagging.
+- Arabic spelling of the founder's name; professional company photo (optional replacement).
+- Real CRM and HRMS screenshots and final brochure PDFs (owner to supply; private data removed).
+- Product pricing, login URLs and product brand names.
 - Verified company figures (years, projects, clients) to replace the non-numeric hero cards.
-- Approved case studies, testimonials and client logos.
-- Verified company social links, WhatsApp number and Calendly event URLs (incl. a preview-demo event type).
-- Approved portfolio migration assets and ownership/permissions; preserve original portfolio.
-- Arabic translations (all current Arabic strings are unapproved drafts); company profile/brochures; legal review.
+- Approved testimonials (written permission) and client logos (permission) to replace placeholders; final company profile PDF.
+- Verified company social links, WhatsApp number and Calendly event URLs (incl. preview-demo event types per product).
+- Arabic translations (all current Arabic strings are unapproved drafts); company profile; legal review.
 - Social sharing image (Open Graph) — Sprint 38.
-- Provider plans and budget; separate company Sanity and private data environments (private store decided in Sprint 34).
+- Provider plans and budget; separate company Sanity and private data environments. Hosted private store for leads and applications (the local application store does not persist on serverless hosting) — Sprint 34.
+- Application notifications to the team and acknowledgement email to applicants (Resend) — Sprint 34.
+- Persistent rate limiting and bot challenge (e.g. Turnstile) — provider approval required.
+- Privacy policy covering recruitment data and the 6-month retention rule (legal review); consent text to link to it once the page exists.
+- Careers empty state still offers "Email us your CV" (mailto); decide whether to switch it to a general application form.
 - Target repository visibility (recommended private).
 - Future hosting provider for previews and production (Vercel Hobby likely not permitted for commercial use).
 - GitHub Actions CI (free tier) — not yet answered.
@@ -45,6 +53,8 @@ Status: 20/48 sprints completed (Phases 01–05 complete). Current authorized sp
 - Where the personal portfolio lives after launch; fate of /resume/resume.pdf (before Sprint 39).
 - Gradient text contrast (gradient buttons; StatCard gradient values in light theme) — review in Sprint 42.
 - Page transition also plays on first load (may slightly delay LCP) — measure in Sprint 43.
+- Real vacancies and approval of the careers intro copy.
+- Launch checklist: src/content/productMedia.ts, src/content/trustPlaceholders.ts and src/content/careersPlaceholders.ts must be empty/zero, sample jobs removed from src/content/jobs.ts, and local test applications deleted (.data/applications), before launch.
 
 ## Phase 01 — COMPLETE (2026-11-29)
 - Sprints 01–04: audit, fresh repository, Next.js foundation, locale routing, conventions, content contracts, docs, baseline tests.
@@ -59,15 +69,28 @@ Status: 20/48 sprints completed (Phases 01–05 complete). Current authorized sp
 - Sprints 13–16: corporate homepage.
 
 ## Phase 05 — COMPLETE (2026-11-29)
-- Sprints 17–20: services listing and detail template, approved content for five services (UI/UX added), contextual quotes, related-work wiring, page metadata. Sprint 20 fixes: caseStudies type guard; full-page language switch. Evidence: user confirmation ("all good"); no local test-results file present at check time.
+- Sprints 17–20: services listing and detail template, five services' content, contextual quotes, related-work wiring, page metadata.
 
-## Phase 06 — in progress
-## Sprint 21 — CODE DELIVERED / AWAITING USER VERIFICATION
-Approved scope: product listing, status logic and reusable detail template.
-Changed files: src/content/products.ts; src/lib/content/{productStatus,products}.ts; src/components/shared/productStatusBadge.tsx; src/components/sections/home/{offeringCard,productsSection}.tsx; src/components/shared/pageHeader.tsx; app/[locale]/products/page.tsx; app/[locale]/products/[slug]/page.tsx; messages/en.json and messages/ar.json (ProductsPage, ProductDetail, ProductStatus, ProductCta); tests/e2e/products.spec.ts; docs/PROGRESS.md.
+## Phase 06 — COMPLETE (2026-11-29)
+- Sprints 21–24: products, CRM and HRMS showcases, comparison, brochures (placeholders), synthetic demos, demo booking links.
+
+## Phase 07 — COMPLETE (2026-11-29)
+- Sprint 25 — COMPLETE: About page, story, values, founder.
+- Sprint 26 — COMPLETE: work archive, filters, case study template, four approved case studies. Evidence: user confirmation.
+- Sprint 27 — COMPLETE: industries listing and sector pages. Evidence: user confirmation.
+- Sprint 28 — COMPLETE: company profile download, testimonial/logo placeholders, trust section. Evidence: user confirmation.
+
+## Phase 08 — in progress
+- Sprint 29 — COMPLETE (2026-11-29): careers listing, job detail, open/closed state, sample vacancies. Evidence: user confirmation.
+Status: 30/48 sprints completed (Phases 01–07 complete). Current authorized sprint: 31.
+
+## Sprint 31 — CODE DELIVERED / AWAITING USER VERIFICATION
+Approved scope: insights listing, article templates, news and updates.
+Changed files: src/types/content.ts (Insight.publicationApproved); src/content/{insights,insightsPlaceholders}.ts; src/lib/content/insights.ts; src/config/insights.ts (deleted); src/components/sections/home/insightsSection.tsx; app/[locale]/page.tsx; src/components/sections/insights/{insightCard,insightExplorer}.tsx; app/[locale]/insights/page.tsx; app/[locale]/insights/[slug]/page.tsx; messages/en.json and messages/ar.json (InsightsPage, InsightDetail); tests/e2e/insights.spec.ts; docs/PROGRESS.md.
 Commands and actual outcomes: pending.
-Manual checks: pending (badges on home/listing/detail, preview-demo button and note, EN/AR, both themes, phone width).
-Next sprint (not authorized until user approves): 22 — CRM showcase with verified features and status.
+Manual checks: pending (listing EN/AR, category filter, post page, homepage still without insights, both themes, phone width).
+Next sprint (not authorized until user approves): 32 — locale-aware search, published-only indexing and content discovery.
+
 
 ## Sprint record template
 Sprint / status:

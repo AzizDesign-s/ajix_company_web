@@ -24,11 +24,14 @@ function flatten(tree: MessageTree, prefix = ''): Map<string, string> {
   return result;
 }
 
-// ICU arguments ({mode}) and rich-text tags (<highlight>) must match exactly.
+// Unique ICU arguments ({mode}) and rich-text tags (<highlight>). Compared as
+// sets: Arabic plurals legitimately repeat an argument in more categories
+// (zero/one/two/few/many/other) than English.
 function tokens(message: string): string[] {
-  return [...message.matchAll(/\{(\w+)|<(\w+)>/g)]
-    .map((match) => match[1] ?? match[2] ?? '')
-    .sort();
+  const found = [...message.matchAll(/\{(\w+)|<(\w+)>/g)].map(
+    (match) => match[1] ?? match[2] ?? '',
+  );
+  return [...new Set(found)].sort();
 }
 
 const en = flatten(load('en'));

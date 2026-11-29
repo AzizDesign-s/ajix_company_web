@@ -1,11 +1,14 @@
 import type { Metadata } from 'next';
-import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { getFormatter, getTranslations, setRequestLocale } from 'next-intl/server';
 import { Section } from '@/components/layout/section';
+import { QuickLinks } from '@/components/search/quickLinks';
 import { SearchForm } from '@/components/search/searchForm';
 import { Breadcrumbs } from '@/components/shared/breadcrumbs';
 import { SectionHeader } from '@/components/shared/sectionHeader';
-import { Alert } from '@/components/ui/alert';
+import { Link } from '@/i18n/navigation';
 import { resolveLocale, type LocaleParams } from '@/i18n/params';
+import { getSearchIndex } from '@/lib/search/documents';
+import { searchDocuments } from '@/lib/search/engine';
 import { normalizeSearchQuery } from '@/lib/search/query';
 
 type SearchPageProps = {
@@ -25,12 +28,15 @@ export async function generateMetadata({
   };
 }
 
-// Search shell (Sprint 12). Published-content results arrive in Sprint 32.
+// Site search (Sprints 12, 32): published content only, matched in the
+// current locale. Rendered on the server; works without JavaScript.
 export default async function SearchPage({ params, searchParams }: SearchPageProps) {
   const locale = await resolveLocale(params);
   setRequestLocale(locale);
   const t = await getTranslations('Search');
+  const format = await getFormatter();
   const query = normalizeSearchQuery((await searchParams).q);
+  const results = query ? searchDocuments(await getSearchIndex(locale), query) : [];
 
   return (
     <main id="main-content" className="pt-32">
@@ -42,7 +48,60 @@ export default async function SearchPage({ params, searchParams }: SearchPagePro
           description={query ? t('resultsFor', { query }) : t('empty')}
         />
         <SearchForm id="search-page-input" defaultValue={query} className="max-w-2xl" />
-        <Alert tone="info">{t('comingSoon')}</Alert>
+
+        {query === '' && <QuickLinks />}
+
+        {query !== '' && results.length === 0 && (
+          <div className="border-border flex flex-col gap-4 rounded-2xl border border-dashed p-8">
+            <p role="status" className="font-heading text-foreground text-xl font-semibold">
+              {t('noResults', { query })}
+            </p>
+            <p className="text-muted text-sm">{t('noResultsHint')}</p>
+            <QuickLinks />
+          </div>
+        )}
+
+        {results.length > 0 && (
+          <section aria-labelledby="search-results-title" className="flex flex-col gap-4">
+            <h2 id="search-results-title" className="sr-only">
+              {t('resultsTitle')}
+            </h2>
+            <p role="status" className="text-muted text-sm">
+              {t('results', {
+                count: results.length,
+                shown: format.number(results.length, 'integer'),
+              })}
+            </p>
+            <ol className="flex flex-col gap-4">
+              {results.map((result) => (
+                <li key={result.id}>
+                  <article className="border-border bg-card hover:border-primary/60 relative rounded-2xl border p-6 transition-colors">
+                    <p className="text-eyebrow text-xs font-semibold tracking-widest uppercase">
+                      {t(`types.${result.type}`)}
+                    </p>
+                    <h3 className="font-heading text-foreground mt-2 text-xl font-semibold">
+                      <Link
+                        href={result.href}
+                        lang={result.titleLang}
+                        className="focus-visible:ring-ring rounded-sm after:absolute after:inset-0 after:rounded-2xl focus-visible:ring-2 focus-visible:outline-none"
+                      >
+                        {result.title}
+                      </Link>
+                    </h3>
+                    {result.summary && (
+                      <p
+                        lang={result.summaryLang}
+                        className="text-foreground/80 mt-2 text-sm leading-relaxed"
+                      >
+                        {result.summary}
+                      </p>
+                    )}
+                  </article>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
       </Section>
     </main>
   );

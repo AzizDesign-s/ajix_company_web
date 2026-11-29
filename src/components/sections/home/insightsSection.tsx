@@ -6,8 +6,8 @@ import { OfferingCard } from '@/components/sections/home/offeringCard';
 import { Reveal } from '@/components/shared/reveal';
 import { SectionHeader } from '@/components/shared/sectionHeader';
 import { Button } from '@/components/ui/button';
-import type { InsightTeaser } from '@/config/insights';
-import { dynamicRoutes, staticRoutes } from '@/config/routes';
+import { staticRoutes } from '@/config/routes';
+import type { InsightTeaser } from '@/lib/content/insights';
 
 const TITLE_ID = 'home-insights-title';
 
@@ -15,8 +15,8 @@ interface InsightsSectionProps {
   items: readonly InsightTeaser[];
 }
 
-// Homepage insights teaser (Sprint 16). Renders nothing until published
-// articles exist (confirmed decision).
+// Homepage insights teaser (Sprints 16, 31). Shows approved, non-sample
+// posts only and renders nothing while there are none.
 export function InsightsSection({ items }: InsightsSectionProps) {
   const t = useTranslations('Home.insights');
 
@@ -44,7 +44,7 @@ export function InsightsSection({ items }: InsightsSectionProps) {
               icon={Newspaper}
               title={item.title}
               description={item.excerpt}
-              href={dynamicRoutes.insight(item.slug)}
+              href={item.href}
               linkLabel={t('read')}
             />
           </div>

@@ -1,11 +1,35 @@
 import { Package, type LucideIcon } from 'lucide-react';
+import { screenshotPlaceholders } from '@/content/productMedia';
 import { products } from '@/content/products';
+import { bookingLinkFor } from '@/config/cta';
 import { megaMenus } from '@/config/navigation';
+import { moduleIcon } from '@/config/productModules';
 import { dynamicRoutes } from '@/config/routes';
 import type { Locale } from '@/i18n/routing';
+import { getDownload, type DownloadView } from '@/lib/content/downloads';
 import { localize } from '@/lib/content/localize';
-import { demoCtaFor, type ProductDemoCta } from '@/lib/content/productStatus';
+import {
+  demoCtaFor,
+  moduleStateFor,
+  type ModuleState,
+  type ProductDemoCta,
+} from '@/lib/content/productStatus';
 import type { Localized, Product, ProductStatus, RichTextBlock } from '@/types/content';
+
+export interface ProductModuleView {
+  key: string;
+  icon: LucideIcon;
+  name: string;
+  description: string;
+  state: ModuleState;
+}
+
+export interface ProductScreenshotView {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+}
 
 export interface ProductView {
   slug: string;
@@ -14,9 +38,18 @@ export interface ProductView {
   name: string;
   tagline: string;
   summary: string;
+  bestFor?: string;
+  helpsYou?: string;
   body: RichTextBlock[];
   status: ProductStatus;
   demoCta: ProductDemoCta | null;
+  /** Booking link carrying the product (?product=<slug>). */
+  demoHref: string;
+  brochure?: DownloadView;
+  modules: ProductModuleView[];
+  screenshots: ProductScreenshotView[];
+  /** Labelled placeholder frames (temporary; 0 once real images exist). */
+  screenshotPlaceholders: number;
   seoTitle?: string;
   seoDescription?: string;
   /** INTERIM English-fallback marker until the Sprint 38 decision. */
@@ -30,19 +63,39 @@ function text<T>(field: Localized<T>, locale: Locale): T {
 }
 
 function toView(product: Product, locale: Locale): ProductView {
-  const href = dynamicRoutes.product(product.slug.current);
+  const slug = product.slug.current;
+  const href = dynamicRoutes.product(slug);
   const fallback = locale === 'ar' && product.translation.ar === 'missing';
+  const screenshots = product.screenshots.map((shot) => ({
+    src: shot.assetRef,
+    alt: text(shot.alt, locale),
+    width: shot.width,
+    height: shot.height,
+  }));
 
   return {
-    slug: product.slug.current,
+    slug,
     href,
     icon: ICON_BY_HREF.get(href) ?? Package,
     name: text(product.name, locale),
     tagline: text(product.tagline, locale),
     summary: text(product.summary, locale),
+    bestFor: product.bestFor ? text(product.bestFor, locale) : undefined,
+    helpsYou: product.helpsYou ? text(product.helpsYou, locale) : undefined,
     body: text(product.body, locale),
     status: product.status,
     demoCta: demoCtaFor(product.status, product.demoEligible),
+    demoHref: bookingLinkFor({ product: slug }),
+    brochure: getDownload(product.brochure, locale),
+    modules: product.modules.map((module) => ({
+      key: module._key,
+      icon: moduleIcon(module._key),
+      name: text(module.name, locale),
+      description: text(module.description, locale),
+      state: moduleStateFor(product.status, module.available),
+    })),
+    screenshots,
+    screenshotPlaceholders: screenshots.length > 0 ? 0 : (screenshotPlaceholders[slug] ?? 0),
     seoTitle: product.seo?.title ? text(product.seo.title, locale) : undefined,
     seoDescription: product.seo?.description ? text(product.seo.description, locale) : undefined,
     lang: fallback ? 'en' : undefined,
@@ -60,7 +113,7 @@ export function getProductBySlug(slug: string, locale: Locale): ProductView | un
   return product ? toView(product, locale) : undefined;
 }
 
-/** Slugs for static generation ("compare" is reserved for a static route). */
+/** Slugs for static generation ("compare" is a separate static route). */
 export function getProductSlugs(): string[] {
   return products.map((product) => product.slug.current);
 }

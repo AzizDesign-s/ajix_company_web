@@ -53,7 +53,7 @@ test.describe('product detail template', () => {
       );
       await expect(header.getByRole('link', { name: 'Request a Preview Demo' })).toHaveAttribute(
         'href',
-        '/en/book-appointment',
+        `/en/book-appointment?product=${slug}`,
       );
       await expect(header).toContainText('A preview demo shows the work in progress');
 
@@ -79,7 +79,7 @@ test.describe('product detail template', () => {
     await expect(header.getByText('قيد التطوير')).toBeVisible();
     await expect(header.getByRole('link', { name: 'اطلب عرضًا تمهيديًا' })).toHaveAttribute(
       'href',
-      '/ar/book-appointment',
+      '/ar/book-appointment?product=hrms',
     );
   });
 

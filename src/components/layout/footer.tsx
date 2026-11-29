@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Mail } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { BackToTop } from '@/components/layout/backToTop';
 import { FooterGrid } from '@/components/layout/footerGrid';
 import { FooterWordmark } from '@/components/layout/footerWordmark';
@@ -13,6 +13,7 @@ import {
 } from '@/config/navigation';
 import { siteConfig } from '@/config/site';
 import { Link } from '@/i18n/navigation';
+import { getCompanyProfile } from '@/lib/content/downloads';
 
 const linkClasses =
   'text-muted hover:text-foreground focus-visible:ring-ring inline-flex min-h-10 items-center rounded-md text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none';
@@ -33,6 +34,7 @@ export function Footer() {
   const m = useTranslations('MegaMenu');
   // Rendered at build time; the year updates with each deployment.
   const year = String(new Date().getFullYear());
+  const profile = getCompanyProfile(useLocale());
 
   return (
     <footer className="border-border bg-background relative overflow-hidden border-t">
@@ -90,6 +92,13 @@ export function Footer() {
                   <span dir="ltr">{siteConfig.contactEmail}</span>
                 </a>
               </li>
+              {profile && (
+                <li>
+                  <a href={profile.href} download className={linkClasses}>
+                    {t('companyProfile')}
+                  </a>
+                </li>
+              )}
             </FooterColumn>
           </nav>
         </div>

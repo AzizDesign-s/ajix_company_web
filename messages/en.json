@@ -183,6 +183,14 @@
   },
   "ProductDetail": {
     "eyebrow": "Product",
+    "features": "Key features",
+    "developmentNote": "This product is in development. Features marked Planned are on the roadmap and may change before release.",
+    "screenshots": "{product} screenshots",
+    "screenshotPlaceholder": "Screenshot coming soon",
+    "demoTitle": "Try a quick illustration",
+    "demoDescription": "A simplified illustration running on sample data, to show the idea behind the product.",
+    "downloadBrochure": "Download brochure (PDF)",
+    "brochurePlaceholder": "The brochure is a sample file for now; the final brochure will be available soon.",
     "overview": "Overview",
     "related": "Other products",
     "explore": "Explore product"
@@ -198,6 +206,311 @@
     "requestDemo": "Request a Demo",
     "requestPreviewDemo": "Request a Preview Demo",
     "previewNote": "This product is in development. A preview demo shows the work in progress, not a finished release."
+  },
+  "ProductCompare": {
+    "metaTitle": "Compare products",
+    "metaDescription": "See which AjiX Technologies product fits your team: CRM or HRMS.",
+    "breadcrumb": "Compare",
+    "eyebrow": "Compare",
+    "title": "Which product fits your team?",
+    "description": "CRM and HRMS solve different problems. Use this overview to see which one fits what you need.",
+    "tableTitle": "Product comparison",
+    "tableCaption": "Comparison of CRM Software and HRMS Software",
+    "rowHeader": "Compare by",
+    "rows": {
+      "bestFor": "Best for",
+      "helpsYou": "Helps you",
+      "modules": "Modules",
+      "status": "Status",
+      "demo": "Demo",
+      "details": "Details"
+    },
+    "demoPreview": "Preview demo available",
+    "demoFull": "Demo available",
+    "demoNone": "Not available yet",
+    "explore": "Explore {product}",
+    "note": "Not sure which you need? <booking>Book an appointment</booking> and we will help you decide."
+  },
+  "ProductDemo": {
+    "label": "Illustration with sample data — not the actual product interface",
+    "reset": "Reset",
+    "crm": {
+      "title": "Sales pipeline (illustration)",
+      "stages": {
+        "new": "New",
+        "contacted": "Contacted",
+        "proposal": "Proposal",
+        "won": "Won"
+      },
+      "deals": {
+        "a": "Sample deal A",
+        "b": "Sample deal B",
+        "c": "Sample deal C"
+      },
+      "total": "Total: {value}",
+      "empty": "No deals",
+      "moveForward": "Move {deal} forward",
+      "moveBack": "Move {deal} back",
+      "moved": "{deal} moved to {stage}"
+    },
+    "hrms": {
+      "title": "Leave request (illustration)",
+      "balanceLabel": "Sample annual leave balance",
+      "days": "{count, plural, one {{days} day} other {{days} days}}",
+      "daysLabel": "Days to request",
+      "submit": "Submit sample request",
+      "requestsTitle": "Sample requests",
+      "request": "Request {number}: {count, plural, one {{days} day} other {{days} days}}, pending approval",
+      "none": "No requests yet",
+      "submitted": "Sample request submitted",
+      "tooMany": "Not enough sample leave balance"
+    }
+  },
+  "ModuleStatus": {
+    "label": "Feature status",
+    "available": "Available",
+    "inPreview": "Available in preview",
+    "planned": "Planned"
+  },
+  "About": {
+    "metaTitle": "About AjiX Technologies",
+    "metaDescription": "AjiX Technologies is a B2B software and digital solutions company serving businesses across the UAE.",
+    "eyebrow": "About",
+    "title": "About AjiX Technologies",
+    "description": "A B2B software and digital solutions company helping businesses in the UAE work smarter.",
+    "storyTitle": "Our story",
+    "story": {
+      "p1": "AjiX Technologies brings software, web, design and marketing together in one team.",
+      "p2": "We build our own CRM and HRMS products and deliver custom software, websites, digital marketing and corporate design for our clients.",
+      "p3": "We work in English and Arabic, with a clear process from discovery to launch and support after go-live."
+    },
+    "facts": {
+      "label": "At a glance",
+      "location": "Serving businesses across the UAE",
+      "languages": "English and Arabic delivery",
+      "products": "Our own CRM and HRMS products"
+    },
+    "purposeTitle": "Our vision and mission",
+    "visionTitle": "Our vision",
+    "vision": "To be the digital partner businesses in the UAE rely on to run and grow their operations.",
+    "missionTitle": "Our mission",
+    "mission": "To deliver practical, well-designed software and digital services that solve real business problems, in the language our clients work in.",
+    "valuesTitle": "Our values",
+    "values": {
+      "clarity": {
+        "title": "Clarity",
+        "description": "We explain our work simply and keep you informed at every step."
+      },
+      "craft": {
+        "title": "Craft",
+        "description": "We care about the quality of what we design and build."
+      },
+      "partnership": {
+        "title": "Partnership",
+        "description": "We work with your team, not just for it."
+      },
+      "responsibility": {
+        "title": "Responsibility",
+        "description": "We protect your data and deliver what we promise."
+      }
+    },
+    "leadershipTitle": "Leadership",
+    "downloadProfile": "Download company profile (PDF)",
+    "profilePlaceholder": "The company profile is a sample file for now; the final version will be available soon."
+  },
+  "WorkPage": {
+    "metaTitle": "Our Work",
+    "metaDescription": "Case studies from software, website and design projects delivered by AjiX Technologies.",
+    "eyebrow": "Our Work",
+    "title": "Our work and case studies",
+    "description": "A selection of projects our team has designed and built.",
+    "listTitle": "Case studies",
+    "filtersTitle": "Filter case studies",
+    "serviceLabel": "Service",
+    "industryLabel": "Industry",
+    "all": "All",
+    "clear": "Clear filters",
+    "results": "{count, plural, one {{shown} case study} other {{shown} case studies}}",
+    "empty": "No case studies match these filters.",
+    "emptyAll": "Case studies coming soon",
+    "emptyAllText": "We are preparing case studies of our recent work.",
+    "read": "Read case study"
+  },
+  "CaseStudy": {
+    "eyebrow": "Case study",
+    "details": "Project details",
+    "services": "Services",
+    "industry": "Industry",
+    "overview": "Overview",
+    "outcomes": "Outcomes",
+    "more": "More case studies"
+  },
+  "IndustriesPage": {
+    "metaTitle": "Industries",
+    "metaDescription": "Software and digital solutions for automotive, real estate, hospitality, retail and interior design businesses in the UAE.",
+    "eyebrow": "Industries",
+    "title": "Solutions for your industry",
+    "description": "Software and digital solutions shaped around the way businesses in these sectors operate.",
+    "listTitle": "All industries",
+    "explore": "Explore industry"
+  },
+  "IndustryDetail": {
+    "eyebrow": "Industry",
+    "overview": "Overview",
+    "help": "How we can help",
+    "work": "Related work",
+    "others": "Other industries",
+    "explore": "Learn more"
+  },
+  "CareersPage": {
+    "metaTitle": "Careers",
+    "metaDescription": "Open positions at AjiX Technologies, a software, website and product company serving businesses across the UAE.",
+    "eyebrow": "Careers",
+    "title": "Build what's next with AjiX Technologies",
+    "description": "Join a team that designs and builds software, websites and products for businesses across the UAE.",
+    "listTitle": "Open positions",
+    "filtersTitle": "Filter open positions",
+    "departmentLabel": "Department",
+    "typeLabel": "Employment type",
+    "locationLabel": "Location",
+    "all": "All",
+    "clear": "Clear filters",
+    "results": "{count, plural, one {{shown} open position} other {{shown} open positions}}",
+    "empty": "No positions match these filters.",
+    "emptyAll": "No open positions right now",
+    "emptyAllText": "We're always glad to hear from talented people. Send us your CV and we'll keep it in mind for future roles.",
+    "emptyAllCta": "Email us your CV",
+    "generalSubject": "General application",
+    "sampleBadge": "Sample vacancy",
+    "sampleNote": "Sample vacancies are shown to preview the page layout. They are not real openings; applications sent to them are tests only.",
+    "departments": {
+      "engineering": "Engineering",
+      "design": "Design",
+      "marketing": "Marketing",
+      "sales": "Sales",
+      "operations": "Operations"
+    },
+    "employmentTypes": {
+      "fullTime": "Full-time",
+      "partTime": "Part-time",
+      "contract": "Contract",
+      "internship": "Internship"
+    }
+  },
+  "JobDetail": {
+    "status": "Status",
+    "statusOpen": "Open",
+    "statusClosed": "Closed",
+    "description": "About this role",
+    "details": "Role details",
+    "department": "Department",
+    "location": "Location",
+    "employmentType": "Employment type",
+    "posted": "Posted",
+    "closes": "Applications close",
+    "applyNow": "Apply now",
+    "closedTitle": "This position is closed",
+    "closedText": "It is no longer accepting applications. See our current open positions instead.",
+    "viewOpen": "View open positions"
+  },
+  "ApplicationForm": {
+    "title": "Apply for this role",
+    "intro": "Fields marked * are required. Your resume must be a PDF of 5 MB or less.",
+    "testTitle": "Test application",
+    "testText": "This is a sample vacancy. Applications sent here are tests and are stored only on this computer.",
+    "fullName": "Full name",
+    "email": "Email",
+    "phone": "Phone",
+    "phoneHint": "Include the country code, for example +971.",
+    "profileUrl": "LinkedIn or portfolio URL",
+    "experience": "Years of experience",
+    "experiencePlaceholder": "Select years of experience",
+    "experienceOptions": {
+      "lessThanOne": "Less than 1 year",
+      "oneToThree": "1–3 years",
+      "threeToFive": "3–5 years",
+      "fiveToTen": "5–10 years",
+      "tenPlus": "More than 10 years"
+    },
+    "location": "Current location",
+    "locationHint": "City and country",
+    "noticePeriod": "Notice period",
+    "noticePlaceholder": "Select notice period",
+    "noticeOptions": {
+      "immediate": "Available immediately",
+      "twoWeeks": "2 weeks",
+      "oneMonth": "1 month",
+      "twoMonths": "2 months",
+      "threeMonthsPlus": "3 months or more"
+    },
+    "coverNote": "Cover note",
+    "coverNoteHint": "A few lines about you and why this role interests you (up to 2,000 characters).",
+    "resume": "Resume (PDF)",
+    "resumeHint": "PDF only, 5 MB maximum.",
+    "consent": "I agree that AjiX Technologies may store and use my details and resume to assess my application. They are deleted after 6 months.",
+    "submit": "Submit application",
+    "submitting": "Submitting…",
+    "errors": {
+      "required": "This field is required.",
+      "emailInvalid": "Enter a valid email address.",
+      "phoneInvalid": "Enter a valid phone number.",
+      "urlInvalid": "Enter a valid link starting with https://.",
+      "invalid": "This value is not valid.",
+      "tooLong": "This is too long.",
+      "fileType": "Upload a PDF file.",
+      "fileSize": "The file must be 5 MB or smaller.",
+      "consent": "Please confirm to continue."
+    },
+    "formErrors": {
+      "invalid": "Please check the highlighted fields.",
+      "closed": "This position has closed and no longer accepts applications.",
+      "rateLimited": "Too many attempts. Please wait a few minutes and try again.",
+      "tooLarge": "The upload is too large. Your resume must be 5 MB or smaller.",
+      "forbidden": "The application could not be sent. Please reload the page and try again.",
+      "server": "We couldn't save your application. Please try again; your details are still in the form.",
+      "network": "No connection. Please check your internet and try again."
+    },
+    "successTitle": "Application received",
+    "successText": "Thank you. We have received your application for {title}.",
+    "successReference": "Your reference: {reference}",
+    "successNext": "If your profile matches the role, our team will contact you by email."
+  },
+  "InsightsPage": {
+    "metaTitle": "Insights",
+    "metaDescription": "Articles, news and product updates from the AjiX Technologies team.",
+    "eyebrow": "Insights",
+    "title": "Insights, news and product updates",
+    "description": "Ideas and updates from our team on software, websites, design and our products.",
+    "listTitle": "All insights",
+    "filtersTitle": "Filter by category",
+    "all": "All",
+    "results": "{count, plural, one {{shown} post} other {{shown} posts}}",
+    "emptyAll": "Insights coming soon",
+    "emptyAllText": "We're preparing our first articles and updates.",
+    "sampleBadge": "Sample post",
+    "sampleNote": "Sample posts are shown to preview the page layout. They are not real articles.",
+    "categories": {
+      "article": "Article",
+      "news": "News",
+      "productUpdate": "Product update"
+    },
+    "byline": "By {author}",
+    "author": "AjiX Technologies team",
+    "readingTime": "{count, plural, one {{shown} min read} other {{shown} min read}}"
+  },
+  "InsightDetail": {
+    "more": "More insights",
+    "moreAll": "View all insights"
+  },
+  "Trust": {
+    "eyebrow": "Testimonials",
+    "title": "What our clients say",
+    "placeholderBadge": "Placeholder",
+    "placeholderQuote": "Placeholder testimonial. An approved client quote will appear here.",
+    "placeholderName": "Client name",
+    "placeholderRole": "Role, Company",
+    "logosTitle": "Clients we work with",
+    "logoPlaceholder": "Client logo"
   },
   "Industries": {
     "items": {
@@ -284,7 +597,27 @@
     "pageTitle": "Search",
     "resultsFor": "Results for “{query}”",
     "empty": "Enter a word or phrase to search the site.",
-    "comingSoon": "Full site search is coming soon. In the meantime, browse our services and products from the menu."
+    "resultsTitle": "Search results",
+    "results": "{count, plural, one {{shown} result} other {{shown} results}}",
+    "noResults": "No results for “{query}”.",
+    "noResultsHint": "Try a different word or check the spelling, or start from one of these pages.",
+    "quickLinksTitle": "Quick links",
+    "quickLinks": {
+      "services": "Services",
+      "crm": "CRM Software",
+      "hrms": "HRMS Software",
+      "work": "Our Work",
+      "careers": "Careers"
+    },
+    "types": {
+      "page": "Page",
+      "service": "Service",
+      "product": "Product",
+      "caseStudy": "Case study",
+      "industry": "Industry",
+      "insight": "Insight",
+      "job": "Job"
+    }
   },
   "Footer": {
     "intro": "AjiX Technologies is a B2B software and digital solutions company for businesses in the UAE.",
@@ -293,7 +626,8 @@
     "company": "Company",
     "getInTouch": "Get in touch",
     "copyright": "© {year} AjiX Technologies. All rights reserved.",
-    "backToTop": "Back to top"
+    "backToTop": "Back to top",
+    "companyProfile": "Company profile (PDF)"
   },
   "Breadcrumbs": {
     "label": "Breadcrumb",

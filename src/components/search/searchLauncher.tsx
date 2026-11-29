@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { QuickLinks } from '@/components/search/quickLinks';
 import { SearchForm } from '@/components/search/searchForm';
 import { Dialog } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils/cn';
@@ -64,7 +65,8 @@ export function SearchLauncher({ className }: SearchLauncherProps) {
           onSubmitted={() => setOpen(false)}
           className="mt-6"
         />
-        <p className="text-muted mt-3 text-xs">{t('shortcutHint')}</p>
+        <QuickLinks onNavigate={() => setOpen(false)} className="mt-6" />
+        <p className="text-muted mt-6 text-xs">{t('shortcutHint')}</p>
       </Dialog>
     </>
   );

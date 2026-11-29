@@ -3,7 +3,7 @@ import { serviceFaqs, services } from '@/content/services';
 import { megaMenus } from '@/config/navigation';
 import { dynamicRoutes } from '@/config/routes';
 import type { Locale } from '@/i18n/routing';
-import { getCaseStudyTeasers, type CaseStudyTeaserView } from '@/lib/content/caseStudies';
+import { getCaseStudyTeasersForService, type CaseStudyTeaserView } from '@/lib/content/caseStudies';
 import { localize } from '@/lib/content/localize';
 import type { Localized, RichTextBlock, Service } from '@/types/content';
 
@@ -23,7 +23,7 @@ export interface ServiceView {
   deliverables: string[];
   processSteps: string[];
   faqs: ServiceFaqView[];
-  /** Approved, published case studies only (empty hides the section). */
+  /** Approved case studies that used this service (empty hides the section). */
   relatedWork: CaseStudyTeaserView[];
   seoTitle?: string;
   seoDescription?: string;
@@ -64,7 +64,7 @@ function toView(service: Service, locale: Locale): ServiceView {
     deliverables: service.deliverables.map((item) => text(item, locale)),
     processSteps: service.processSteps.map((item) => text(item, locale)),
     faqs,
-    relatedWork: getCaseStudyTeasers(service.relatedCaseStudies, locale),
+    relatedWork: getCaseStudyTeasersForService(service._id, locale),
     seoTitle: service.seo?.title ? text(service.seo.title, locale) : undefined,
     seoDescription: service.seo?.description ? text(service.seo.description, locale) : undefined,
     lang: fallback ? 'en' : undefined,

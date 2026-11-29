@@ -23,9 +23,12 @@ test.describe('homepage (complete)', () => {
       'Software products for growing businesses',
       'Services that cover the full digital journey',
       'Solutions for your industry',
+      'Selected work',
       'A clear process from idea to launch',
       'Built with modern, proven technologies',
       'Why work with AjiX Technologies',
+      'What our clients say',
+      'Frequently asked questions',
       'Frequently asked questions',
       'Have a project in mind?',
     ]);
@@ -68,11 +71,11 @@ test.describe('homepage (complete)', () => {
     );
   });
 
-  test('Insights and Our Work stay hidden without published content', async ({ page }) => {
+  test('Insights stays hidden without published articles', async ({ page }) => {
     await page.goto('/en');
-    const main = page.getByRole('main');
-    await expect(main.getByRole('heading', { name: 'Latest insights' })).toHaveCount(0);
-    await expect(main.getByRole('heading', { name: 'Selected work' })).toHaveCount(0);
+    await expect(
+      page.getByRole('main').getByRole('heading', { name: 'Latest insights' }),
+    ).toHaveCount(0);
   });
 
   test('final CTA closes the page with Get a Quote and Book Appointment', async ({ page }) => {

@@ -1,22 +1,28 @@
 import type { CSSProperties } from 'react';
+import { BriefcaseBusiness } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Section } from '@/components/layout/section';
 import { OfferingCard } from '@/components/sections/home/offeringCard';
 import { Reveal } from '@/components/shared/reveal';
 import { SectionHeader } from '@/components/shared/sectionHeader';
 import { Button } from '@/components/ui/button';
-import { dynamicRoutes, staticRoutes } from '@/config/routes';
-import type { WorkTeaser } from '@/config/work';
-import { BriefcaseBusiness } from 'lucide-react';
+import { staticRoutes } from '@/config/routes';
 
 const TITLE_ID = 'home-work-title';
+
+export interface WorkTeaser {
+  slug: string;
+  href: string;
+  title: string;
+  summary: string;
+}
 
 interface WorkSectionProps {
   items: readonly WorkTeaser[];
 }
 
-// Homepage "Our Work" (Sprint 15). Renders nothing until at least one
-// approved, verified case study exists (confirmed decision).
+// Homepage "Our Work". Renders nothing until at least one approved case
+// study exists (confirmed decision, Sprint 15).
 export function WorkSection({ items }: WorkSectionProps) {
   const t = useTranslations('Home.work');
 
@@ -44,7 +50,7 @@ export function WorkSection({ items }: WorkSectionProps) {
               icon={BriefcaseBusiness}
               title={item.title}
               description={item.summary}
-              href={dynamicRoutes.caseStudy(item.slug)}
+              href={item.href}
               linkLabel={t('explore')}
             />
           </div>

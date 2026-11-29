@@ -31,8 +31,22 @@ test.describe('service contextual quotes and metadata', () => {
     );
   });
 
-  test('related work stays hidden without approved case studies', async ({ page }) => {
+  test('related work lists approved case studies that used the service', async ({ page }) => {
     await page.goto('/en/services/custom-software-development');
+    const related = page.getByRole('main').getByRole('region', { name: 'Related work' });
+    await expect(related.getByRole('heading', { level: 3 })).toHaveText([
+      'QR Ordering (Digital System)',
+      'Apex DriveOS',
+    ]);
+    await expect(
+      related.getByRole('link', { name: /Read case study.*Apex DriveOS/ }),
+    ).toHaveAttribute('href', '/en/work/apex-driveos');
+  });
+
+  test('related work stays hidden when no approved case study used the service', async ({
+    page,
+  }) => {
+    await page.goto('/en/services/digital-marketing');
     await expect(page.getByRole('main').getByRole('heading', { name: 'Related work' })).toHaveCount(
       0,
     );
