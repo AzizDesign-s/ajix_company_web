@@ -1,0 +1,1 @@
+Place approved company logo assets, Figma exports, real product screenshots (with private data removed), visual references, company profile and brochure source files here. No credentials, customer data, or unauthorized third-party assets. Existing portfolio is the primary visual reference until new designs are approved.
