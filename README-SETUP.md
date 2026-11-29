@@ -1,21 +1,24 @@
-> **Manual delivery override:** Follow docs/MANUAL_WORKFLOW.md (relative to repository root). Claude provides code and commands in chat only; the user applies files, runs checks and approves each sprint. Any instructions below implying Claude executes or edits are superseded.
+# AjiX Technologies — local setup (Windows PowerShell)
 
-# Setup on Windows (PowerShell)
+This is a fresh repository. The old portfolio (https://github.com/AzizDesign-s/ajix_tech_web, commit f930ce2) is a read-only design reference only. Never clone it into this folder, copy its .env files, or reuse its Sanity project.
 
-Create an empty GitHub repository named ajix_company_web under your account. Prefer private while developing. Do not initialize it with README, licence or .gitignore if importing history. Do not reuse portfolio production project or environment variables.
+Requirements: Node 20.9+ (22 LTS used), npm 10+, Git.
 
-In VS Code terminal, from the parent folder of your intended new project (not inside existing portfolio):
+Working directory: E:\Portfolio-Project\ajix-company-web
 
 ```powershell
-git clone --branch main --single-branch https://github.com/AzizDesign-s/ajix_tech_web.git ajix_company_web
-Set-Location ajix_company_web
-git remote rename origin portfolio-source
-git remote set-url --push portfolio-source DISABLED
-git remote add origin https://github.com/AzizDesign-s/ajix_company_web.git
-git remote -v
-git status
+npm install
+npx playwright install chromium
+Copy-Item .env.example .env.local
+npm run dev
 ```
 
-If you already created a folder, it must be empty for cloning into that path; do not delete files to make it empty. Replace target URL with the exact URL shown by GitHub if owner/name differs. The clone imports existing main history, so inspect history for credentials and third-party assets before pushing; if history contains secrets, stop and remediate, do not push. Source push URL is intentionally invalid; never use it. The target repository remains separate, with no production deployment.
+Open http://localhost:3000.
 
-Copy CLAUDE.md and docs/ from this pack into the project root (merge docs folder, do not remove existing docs). Review existing AGENTS.md for conflicts; CLAUDE.md governs this task. Copy references/ if desired. Keep README.md from source until Claude updates it with approval; README-SETUP.md is setup instructions only. Do not copy original .env.local or credentials. Open the folder in VS Code and paste START_CLAUDE_PROMPT.md into Claude chat or Claude Code in read-only mode. Attach the documentation if using ordinary Claude chat; a local file is not automatically available there. Apply all proposed files yourself. Review Sprint 01 report before authorizing implementation or first push. If using GitHub CLI, authentication/repo creation is optional; manual web UI is sufficient. No push command needed before audit.
+Checks: `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run build`, `npm run test:e2e` (after build), or everything with `npm run verify`.
+
+Local production preview: `npm run build` then `npm run start`.
+
+Hosted preview: not configured yet (decision recorded in docs/PROGRESS.md).
+
+Rules: placeholders only in .env.example; .env.local is never committed; Claude delivers code in chat and you apply and run everything (see docs/MANUAL_WORKFLOW.md).
