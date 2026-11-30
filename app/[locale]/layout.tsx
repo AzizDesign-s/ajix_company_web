@@ -14,6 +14,7 @@ import { getDirection } from '@/i18n/direction';
 import { resolveLocale, type LocaleParams } from '@/i18n/params';
 import { routing } from '@/i18n/routing';
 import { themeInitScript } from '@/lib/theme/theme';
+import { WhatsAppButton } from '@/components/shared/whatsAppButton';
 
 type LocaleLayoutProps = {
   children: ReactNode;
@@ -81,6 +82,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
           <Navbar />
           {children}
           <Footer />
+          <WhatsAppButton />
         </NextIntlClientProvider>
       </body>
     </html>

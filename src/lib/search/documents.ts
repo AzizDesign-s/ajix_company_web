@@ -24,17 +24,29 @@ function page(id: string, href: string, title: string, summary: string): SearchD
 
 // Published content only: no drafts, samples, closed jobs or noindex routes.
 async function buildDocuments(locale: Locale): Promise<SearchDocument[]> {
-  const [servicesPage, productsPage, compare, about, work, industriesPage, careers, insightsPage] =
-    await Promise.all([
-      getTranslations({ locale, namespace: 'ServicesPage' }),
-      getTranslations({ locale, namespace: 'ProductsPage' }),
-      getTranslations({ locale, namespace: 'ProductCompare' }),
-      getTranslations({ locale, namespace: 'About' }),
-      getTranslations({ locale, namespace: 'WorkPage' }),
-      getTranslations({ locale, namespace: 'IndustriesPage' }),
-      getTranslations({ locale, namespace: 'CareersPage' }),
-      getTranslations({ locale, namespace: 'InsightsPage' }),
-    ]);
+  const [
+    servicesPage,
+    productsPage,
+    compare,
+    about,
+    work,
+    industriesPage,
+    careers,
+    insightsPage,
+    contact,
+    booking,
+  ] = await Promise.all([
+    getTranslations({ locale, namespace: 'ServicesPage' }),
+    getTranslations({ locale, namespace: 'ProductsPage' }),
+    getTranslations({ locale, namespace: 'ProductCompare' }),
+    getTranslations({ locale, namespace: 'About' }),
+    getTranslations({ locale, namespace: 'WorkPage' }),
+    getTranslations({ locale, namespace: 'IndustriesPage' }),
+    getTranslations({ locale, namespace: 'CareersPage' }),
+    getTranslations({ locale, namespace: 'InsightsPage' }),
+    getTranslations({ locale, namespace: 'ContactPage' }),
+    getTranslations({ locale, namespace: 'BookingPage' }),
+  ]);
 
   const pages: SearchDocument[] = [
     page(
@@ -65,6 +77,8 @@ async function buildDocuments(locale: Locale): Promise<SearchDocument[]> {
       insightsPage('metaTitle'),
       insightsPage('metaDescription'),
     ),
+    page('contact', staticRoutes.contact, contact('metaTitle'), contact('metaDescription')),
+    page('booking', staticRoutes.bookAppointment, booking('metaTitle'), booking('metaDescription')),
   ];
 
   const services: SearchDocument[] = getAllServices(locale).map((service) => ({

@@ -2,6 +2,7 @@
 
 import { useRef, useState, type FormEvent } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { TurnstileWidget, type BotCheckState } from '@/components/shared/turnstileWidget';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -9,6 +10,7 @@ import { Field, describedBy } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { turnstileSiteKey } from '@/config/botCheck';
 import {
   EXPERIENCE_OPTIONS,
   FIELD_ORDER,
@@ -26,7 +28,7 @@ import {
 
 const API = '/api/careers/applications';
 
-type FormError = ApplicationErrorCode | 'network';
+type FormError = ApplicationErrorCode | 'network' | 'botPending';
 type ErrorKey =
   | 'required'
   | 'emailInvalid'
@@ -58,8 +60,9 @@ interface ApplicationFormProps {
   isSample: boolean;
 }
 
-// Job application form (Sprint 30). Validates in the browser and again on
-// the server; one idempotency key per form session makes retries safe.
+// Job application form (Sprints 30, 36). Validates in the browser and again on
+// the server; Turnstile (when configured) protects against bots. One
+// idempotency key per form session makes retries safe.
 export function ApplicationForm({ jobSlug, jobTitle, isSample }: ApplicationFormProps) {
   const t = useTranslations('ApplicationForm');
   const locale = useLocale();
@@ -68,6 +71,8 @@ export function ApplicationForm({ jobSlug, jobTitle, isSample }: ApplicationForm
   const [formError, setFormError] = useState<FormError | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [reference, setReference] = useState<string | null>(null);
+  const [botState, setBotState] = useState<BotCheckState>('loading');
+  const [botReset, setBotReset] = useState(0);
 
   function focusFirst(errors: FieldErrors) {
     const first = FIELD_ORDER.find((field) => errors[field]);
@@ -101,6 +106,10 @@ export function ApplicationForm({ jobSlug, jobTitle, isSample }: ApplicationForm
       focusFirst(clientErrors);
       return;
     }
+    if (turnstileSiteKey && botState === 'loading') {
+      setFormError('botPending');
+      return;
+    }
 
     setFieldErrors({});
     setFormError(null);
@@ -116,6 +125,7 @@ export function ApplicationForm({ jobSlug, jobTitle, isSample }: ApplicationForm
     } catch {
       setFormError('network');
       setSubmitting(false);
+      setBotReset((count) => count + 1);
       return;
     }
 
@@ -132,6 +142,7 @@ export function ApplicationForm({ jobSlug, jobTitle, isSample }: ApplicationForm
       return;
     }
     setFormError(body.error);
+    setBotReset((count) => count + 1);
     if (body.fields) {
       setFieldErrors(body.fields);
       focusFirst(body.fields);
@@ -305,6 +316,18 @@ export function ApplicationForm({ jobSlug, jobTitle, isSample }: ApplicationForm
             autoComplete="off"
           />
         </div>
+
+        {turnstileSiteKey && (
+          <div className="md:col-span-2">
+            <TurnstileWidget
+              siteKey={turnstileSiteKey}
+              action="application"
+              language={locale}
+              onStateChange={setBotState}
+              resetSignal={botReset}
+            />
+          </div>
+        )}
 
         <div className="md:col-span-2">
           <Button

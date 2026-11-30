@@ -3,6 +3,14 @@ import { randomBytes } from 'node:crypto';
 import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { RETENTION_MONTHS } from '@/lib/careers/applicationRules';
+import { getSupabaseConfig, type SupabaseConfig } from '@/lib/server/integrations';
+import {
+  deleteRows,
+  insertRow,
+  removeObjects,
+  selectRows,
+  uploadObject,
+} from '@/lib/server/supabase/rest';
 
 export interface StoredApplication {
   id: string;
@@ -31,13 +39,11 @@ export interface StoredApplication {
 
 export type SaveOutcome = 'created' | 'duplicate';
 
-/** Storage boundary: a hosted private provider replaces the local adapter later. */
+/** Storage boundary: local files or the private Supabase store. */
 export interface ApplicationStore {
   save(record: StoredApplication, resume: Uint8Array): Promise<SaveOutcome>;
 }
 
-// Private, git-ignored and outside public/, so nothing here is ever served.
-const ROOT = path.join(process.cwd(), '.data', 'applications');
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export function applicationDeleteAfter(from: Date): Date {
@@ -45,6 +51,11 @@ export function applicationDeleteAfter(from: Date): Date {
   date.setUTCMonth(date.getUTCMonth() + RETENTION_MONTHS);
   return date;
 }
+
+// ---------------------------------------------------------------------------
+// Local adapter (Sprint 30): .data/applications/<id>/ (git-ignored)
+
+const LOCAL_ROOT = path.join(process.cwd(), '.data', 'applications');
 
 async function exists(target: string): Promise<boolean> {
   try {
@@ -55,18 +66,18 @@ async function exists(target: string): Promise<boolean> {
   }
 }
 
-// Deletes records past their retention date and abandoned temporary folders.
-async function purgeExpired(now: Date): Promise<void> {
+// Deletes local records past their retention date and abandoned temp folders.
+async function purgeExpiredLocal(now: Date): Promise<void> {
   let entries: string[];
   try {
-    entries = await readdir(ROOT);
+    entries = await readdir(LOCAL_ROOT);
   } catch {
     return;
   }
 
   await Promise.all(
     entries.map(async (name) => {
-      const dir = path.join(ROOT, name);
+      const dir = path.join(LOCAL_ROOT, name);
       try {
         if (name.includes('.tmp-')) {
           const info = await stat(dir);
@@ -86,18 +97,15 @@ async function purgeExpired(now: Date): Promise<void> {
   );
 }
 
-// Local adapter (Sprint 30): one folder per application, written to a
-// temporary folder first and renamed into place, so a record exists only
-// when it is complete. An existing folder means a duplicate submission.
 export const localApplicationStore: ApplicationStore = {
   async save(record, resume) {
-    await mkdir(ROOT, { recursive: true });
-    await purgeExpired(new Date());
+    await mkdir(LOCAL_ROOT, { recursive: true });
+    await purgeExpiredLocal(new Date());
 
-    const finalDir = path.join(ROOT, record.id);
+    const finalDir = path.join(LOCAL_ROOT, record.id);
     if (await exists(finalDir)) return 'duplicate';
 
-    const tempDir = path.join(ROOT, `${record.id}.tmp-${randomBytes(6).toString('hex')}`);
+    const tempDir = path.join(LOCAL_ROOT, `${record.id}.tmp-${randomBytes(6).toString('hex')}`);
     await mkdir(tempDir);
     try {
       await writeFile(path.join(tempDir, record.resume.objectKey), resume);
@@ -114,3 +122,82 @@ export const localApplicationStore: ApplicationStore = {
     }
   },
 };
+
+// ---------------------------------------------------------------------------
+// Supabase adapter (Sprint 34): row in public.applications, resume in the
+// private bucket. Upload first, then insert; the object is removed again if
+// the insert fails or the submission is a duplicate.
+
+interface ExpiredRow {
+  id: string;
+  resume: { objectKey?: string } | null;
+}
+
+// Retention: deletes expired applications, their resumes and their emails.
+async function purgeExpiredRemote(config: SupabaseConfig): Promise<void> {
+  const now = encodeURIComponent(new Date().toISOString());
+  const rows = await selectRows<ExpiredRow>(
+    config,
+    'applications',
+    `select=id,resume&delete_after=lt.${now}&limit=100`,
+  );
+  if (rows.length === 0) return;
+
+  const objectPaths = rows
+    .map((row) => row.resume?.objectKey)
+    .filter((key): key is string => typeof key === 'string');
+  await removeObjects(config, objectPaths);
+  const ids = rows.map((row) => row.id).join(',');
+  await deleteRows(config, 'email_outbox', `record_id=in.(${ids})`);
+  await deleteRows(config, 'applications', `id=in.(${ids})`);
+}
+
+function toRow(record: StoredApplication, objectPath: string): Record<string, unknown> {
+  return {
+    id: record.id,
+    reference: record.reference,
+    test: record.test,
+    job_slug: record.jobSlug,
+    job_title: record.jobTitle,
+    locale: record.locale,
+    status: record.status,
+    applicant: record.applicant,
+    consent: record.consent,
+    resume: { ...record.resume, objectKey: objectPath },
+    created_at: record.createdAt,
+    delete_after: record.deleteAfter,
+  };
+}
+
+function supabaseApplicationStore(config: SupabaseConfig): ApplicationStore {
+  return {
+    async save(record, resume) {
+      try {
+        await purgeExpiredRemote(config);
+      } catch {
+        console.error('[careers] retention purge failed');
+      }
+
+      const objectPath = `applications/${record.id}/${record.resume.objectKey}`;
+      await uploadObject(config, objectPath, resume, 'application/pdf');
+
+      let outcome: SaveOutcome;
+      try {
+        outcome = await insertRow(config, 'applications', toRow(record, objectPath));
+      } catch (error) {
+        await removeObjects(config, [objectPath]).catch(() => undefined);
+        throw error;
+      }
+      if (outcome === 'duplicate') {
+        await removeObjects(config, [objectPath]).catch(() => undefined);
+      }
+      return outcome;
+    },
+  };
+}
+
+/** Supabase when configured, otherwise the local store. */
+export function getApplicationStore(): ApplicationStore {
+  const config = getSupabaseConfig();
+  return config ? supabaseApplicationStore(config) : localApplicationStore;
+}

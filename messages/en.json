@@ -468,7 +468,9 @@
       "tooLarge": "The upload is too large. Your resume must be 5 MB or smaller.",
       "forbidden": "The application could not be sent. Please reload the page and try again.",
       "server": "We couldn't save your application. Please try again; your details are still in the form.",
-      "network": "No connection. Please check your internet and try again."
+      "network": "No connection. Please check your internet and try again.",
+      "botCheck": "The security check failed. Please try again.",
+      "botPending": "The security check is still running. Please wait a moment and try again."
     },
     "successTitle": "Application received",
     "successText": "Thank you. We have received your application for {title}.",
@@ -501,6 +503,217 @@
   "InsightDetail": {
     "more": "More insights",
     "moreAll": "View all insights"
+  },
+  "ContactPage": {
+    "metaTitle": "Contact us",
+    "metaDescription": "Request a quote, ask about CRM or HRMS, or send AjiX Technologies a general enquiry.",
+    "eyebrow": "Contact",
+    "title": "Let's talk about your project",
+    "description": "Tell us what you need. Our team replies within 1 business day.",
+    "directTitle": "Contact details",
+    "emailLabel": "Email",
+    "replyLabel": "Reply time",
+    "replyTime": "Within 1 business day",
+    "areaLabel": "Where we work",
+    "area": "Serving businesses across the UAE",
+    "careersNote": "Looking for a job?",
+    "careersLink": "See open positions"
+  },
+  "ContactForm": {
+    "title": "Send us a message",
+    "intro": "Fields marked * are required.",
+    "intentLegend": "What can we help you with?",
+    "intents": {
+      "quote": {
+        "title": "Get a quote",
+        "description": "A new software, website, design or marketing project."
+      },
+      "product": {
+        "title": "Product enquiry",
+        "description": "Questions or a preview demo for CRM or HRMS."
+      },
+      "general": {
+        "title": "General enquiry",
+        "description": "Anything else you'd like to ask."
+      },
+      "partnership": {
+        "title": "Partnership",
+        "description": "Agencies, resellers and technology partners."
+      }
+    },
+    "fullName": "Full name",
+    "email": "Email",
+    "phone": "Phone",
+    "phoneHint": "Include the country code, for example +971.",
+    "company": "Company",
+    "service": "Service",
+    "servicePlaceholder": "Select a service",
+    "serviceNotSure": "Not sure yet",
+    "budget": "Budget (AED)",
+    "budgetPlaceholder": "Select a budget range",
+    "budgetOptions": {
+      "under10k": "Under 10,000",
+      "from10to25k": "10,000–25,000",
+      "from25to50k": "25,000–50,000",
+      "from50to100k": "50,000–100,000",
+      "over100k": "Over 100,000",
+      "notSure": "Not sure yet"
+    },
+    "timeline": "Timeline",
+    "timelinePlaceholder": "Select a timeline",
+    "timelineOptions": {
+      "asap": "As soon as possible",
+      "oneToThree": "1–3 months",
+      "threeToSix": "3–6 months",
+      "flexible": "Flexible"
+    },
+    "product": "Product",
+    "productPlaceholder": "Select a product",
+    "teamSize": "Team size",
+    "teamSizePlaceholder": "Select team size",
+    "teamSizeOptions": {
+      "upTo10": "1–10 people",
+      "from11to50": "11–50 people",
+      "from51to200": "51–200 people",
+      "over200": "More than 200 people"
+    },
+    "partnershipType": "Partnership type",
+    "partnershipPlaceholder": "Select a partnership type",
+    "partnershipOptions": {
+      "agency": "Agency",
+      "reseller": "Reseller",
+      "technology": "Technology partner",
+      "other": "Other"
+    },
+    "website": "Company website",
+    "message": "Message",
+    "messageHint": "Tell us about your goals, scope or questions (at least 10 characters).",
+    "consent": "I agree that AjiX Technologies may store and use my details to respond to this enquiry.",
+    "submit": "Send enquiry",
+    "submitting": "Sending…",
+    "errors": {
+      "required": "This field is required.",
+      "emailInvalid": "Enter a valid email address.",
+      "phoneInvalid": "Enter a valid phone number.",
+      "urlInvalid": "Enter a valid link starting with https://.",
+      "invalid": "Please choose one of the options.",
+      "tooLong": "This is too long.",
+      "tooShort": "Please write at least 10 characters.",
+      "consent": "Please confirm to continue."
+    },
+    "formErrors": {
+      "invalid": "Please check the highlighted fields.",
+      "rateLimited": "Too many attempts. Please wait a few minutes and try again.",
+      "tooLarge": "Your message is too long. Please shorten it and try again.",
+      "forbidden": "The enquiry could not be sent. Please reload the page and try again.",
+      "server": "We couldn't save your enquiry. Please try again; your details are still in the form.",
+      "network": "No connection. Please check your internet and try again.",
+      "botCheck": "The security check failed. Please try again.",
+      "botPending": "The security check is still running. Please wait a moment and try again."
+    },
+    "successTitle": "Thank you, we've received your enquiry",
+    "successReference": "Your reference: {reference}",
+    "successNext": "Our team will reply within 1 business day."
+  },
+  "Emails": {
+    "greeting": "Hello {name},",
+    "signOff": "AjiX Technologies team",
+    "autoNote": "This is an automatic message from the AjiX Technologies website. You can reply to this email if you'd like to add anything.",
+    "teamNote": "Sent automatically by the AjiX Technologies website. Reply to this email to answer the sender directly.",
+    "referenceLine": "Your reference: {reference}",
+    "testPrefix": "[TEST]",
+    "testNote": "This is a test submission to a sample vacancy.",
+    "leadAckSubject": "We've received your enquiry ({reference})",
+    "leadAckHeading": "Thank you for your enquiry",
+    "leadAckBody": "Thank you for contacting AjiX Technologies. We have received your enquiry.",
+    "leadAckNext": "Our team will reply within 1 business day.",
+    "appAckSubject": "We've received your application ({reference})",
+    "appAckHeading": "Thank you for your application",
+    "appAckBody": "Thank you for applying for {title}. We have received your application.",
+    "appAckNext": "If your profile matches the role, our team will contact you by email. Your details are deleted after 6 months.",
+    "leadNotifySubject": "New enquiry {reference}: {intent}",
+    "leadNotifyHeading": "New website enquiry",
+    "appNotifySubject": "New application {reference}: {title}",
+    "appNotifyHeading": "New job application",
+    "resumeNote": "The resume is stored privately and is not attached to this email.",
+    "resumeStored": "PDF, {size} KB, stored privately",
+    "languages": {
+      "en": "English",
+      "ar": "Arabic"
+    },
+    "labels": {
+      "reference": "Reference",
+      "type": "Enquiry type",
+      "name": "Name",
+      "email": "Email",
+      "phone": "Phone",
+      "company": "Company",
+      "service": "Service",
+      "budget": "Budget (AED)",
+      "timeline": "Timeline",
+      "product": "Product",
+      "teamSize": "Team size",
+      "partnershipType": "Partnership type",
+      "website": "Website",
+      "message": "Message",
+      "language": "Language",
+      "received": "Received",
+      "job": "Job",
+      "profileUrl": "LinkedIn or portfolio",
+      "experience": "Experience",
+      "location": "Location",
+      "noticePeriod": "Notice period",
+      "coverNote": "Cover note",
+      "resume": "Resume"
+    }
+  },
+  "BookingPage": {
+    "metaTitle": "Book an appointment",
+    "metaDescription": "Book a 30-minute call with AjiX Technologies for a project consultation or a CRM or HRMS preview demo.",
+    "eyebrow": "Book appointment",
+    "title": "Book a call with our team",
+    "description": "Choose what you'd like to discuss and pick a time that suits you.",
+    "topicLegend": "What would you like to discuss?",
+    "topics": {
+      "consultation": {
+        "title": "Project consultation",
+        "description": "Talk through a software, website, design or marketing project."
+      },
+      "crmDemo": {
+        "title": "CRM preview demo",
+        "description": "See the CRM Software work in progress."
+      },
+      "hrmsDemo": {
+        "title": "HRMS preview demo",
+        "description": "See the HRMS Software work in progress."
+      }
+    },
+    "schedulerTitle": "Pick a time",
+    "loadNote": "Available times are provided by Calendly, an external scheduling service. Loading it may set Calendly cookies.",
+    "calendlyPrivacy": "Calendly privacy notice",
+    "loadButton": "Show available times",
+    "iframeTitle": "Calendly scheduling: {topic}",
+    "openNewTab": "Open in Calendly (new tab)",
+    "preferForm": "Prefer to write to us?",
+    "preferFormLink": "Send a request instead",
+    "bookedTitle": "Your meeting is booked",
+    "bookedText": "Calendly has emailed you the confirmation and a calendar invitation. To reschedule or cancel, use the links in that email.",
+    "unavailableTitle": "Online booking is being set up",
+    "unavailableText": "Send us a request and our team will arrange a time with you within 1 business day.",
+    "unavailableCta": "Send a request",
+    "detailsTitle": "Meeting details",
+    "durationLabel": "Duration",
+    "duration": "{minutes} minutes",
+    "timezoneLabel": "Time zone",
+    "timezone": "Times are shown in your own time zone. UAE time is GST (UTC+4).",
+    "languageLabel": "Language",
+    "language": "English or Arabic"
+  },
+  "WhatsApp": {
+    "label": "Chat with us on WhatsApp (opens in a new tab)",
+    "prefill": "Hello AjiX Technologies, I'd like to know more about your services.",
+    "contactLabel": "WhatsApp",
+    "contactLink": "Chat on WhatsApp"
   },
   "Trust": {
     "eyebrow": "Testimonials",

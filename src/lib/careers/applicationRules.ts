@@ -82,7 +82,7 @@ export interface ApplicationInput {
 }
 
 export type ApplicationErrorCode =
-  'invalid' | 'closed' | 'rateLimited' | 'tooLarge' | 'forbidden' | 'server';
+  'invalid' | 'closed' | 'rateLimited' | 'tooLarge' | 'forbidden' | 'botCheck' | 'server';
 
 export type ApplicationResponse =
   | { ok: true; reference: string }
