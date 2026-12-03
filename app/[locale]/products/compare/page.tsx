@@ -11,6 +11,7 @@ import { Link } from '@/i18n/navigation';
 import { resolveLocale, type LocaleParams } from '@/i18n/params';
 import { getAllProducts, type ProductView } from '@/lib/content/products';
 import { buildPageMetadata } from '@/lib/seo/metadata';
+import { ContentText } from '@/components/shared/contentText';
 
 type ComparePageProps = {
   params: LocaleParams;
@@ -38,7 +39,7 @@ export default async function ComparePage({ params }: ComparePageProps) {
   setRequestLocale(locale);
   const t = await getTranslations('ProductCompare');
   const n = await getTranslations('Navigation');
-  const products = getAllProducts(locale);
+  const products = await getAllProducts(locale);
 
   const demoLabel = (product: ProductView) => {
     if (product.demoCta === 'requestPreviewDemo') return t('demoPreview');
@@ -47,15 +48,25 @@ export default async function ComparePage({ params }: ComparePageProps) {
   };
 
   const rows: { key: string; label: string; render: (product: ProductView) => ReactNode }[] = [
-    { key: 'bestFor', label: t('rows.bestFor'), render: (product) => product.bestFor ?? '—' },
-    { key: 'helpsYou', label: t('rows.helpsYou'), render: (product) => product.helpsYou ?? '—' },
+    {
+      key: 'bestFor',
+      label: t('rows.bestFor'),
+      render: (product) => <ContentText>{product.bestFor ?? '—'}</ContentText>,
+    },
+    {
+      key: 'helpsYou',
+      label: t('rows.helpsYou'),
+      render: (product) => <ContentText>{product.helpsYou ?? '—'}</ContentText>,
+    },
     {
       key: 'modules',
       label: t('rows.modules'),
       render: (product) => (
         <ul className="flex flex-col gap-1">
           {product.modules.map((module) => (
-            <li key={module.key}>{module.name}</li>
+            <li key={module.key}>
+              <ContentText>{module.name}</ContentText>
+            </li>
           ))}
         </ul>
       ),
@@ -86,6 +97,7 @@ export default async function ComparePage({ params }: ComparePageProps) {
         ]}
         eyebrow={t('eyebrow')}
         title={t('title')}
+        englishOnly={products.some((item) => Boolean(item.lang))}
         description={t('description')}
       />
 
@@ -99,7 +111,7 @@ export default async function ComparePage({ params }: ComparePageProps) {
           tabIndex={0}
           className="border-border bg-card focus-visible:ring-ring overflow-x-auto rounded-2xl border focus-visible:ring-2 focus-visible:outline-none"
         >
-          <table className="w-full min-w-[640px] text-start text-sm">
+          <table className="w-full min-w-160 text-start text-sm">
             <caption className="sr-only">{t('tableCaption')}</caption>
             <thead>
               <tr>
@@ -112,7 +124,7 @@ export default async function ComparePage({ params }: ComparePageProps) {
                     scope="col"
                     className="font-heading text-foreground px-5 py-4 text-start text-lg font-semibold"
                   >
-                    {product.name}
+                    <ContentText>{product.name}</ContentText>
                   </th>
                 ))}
               </tr>

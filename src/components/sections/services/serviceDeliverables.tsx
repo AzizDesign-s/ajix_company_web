@@ -3,6 +3,7 @@ import { Check } from 'lucide-react';
 import { Section } from '@/components/layout/section';
 import { Reveal } from '@/components/shared/reveal';
 import { SectionHeader } from '@/components/shared/sectionHeader';
+import { ContentText } from '@/components/shared/contentText';
 
 interface ServiceDeliverablesProps {
   title: string;
@@ -24,7 +25,9 @@ export function ServiceDeliverables({ title, items }: ServiceDeliverablesProps) 
               style={{ '--i': index } as CSSProperties}
             >
               <Check size={18} aria-hidden="true" className="text-eyebrow mt-0.5 shrink-0" />
-              <span className="text-foreground text-sm leading-relaxed">{item}</span>
+              <span className="text-foreground text-sm leading-relaxed">
+                <ContentText>{item}</ContentText>
+              </span>
             </li>
           ))}
         </ul>

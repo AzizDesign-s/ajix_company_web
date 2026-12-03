@@ -1,6 +1,9 @@
 import { ChevronRight } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { ContentText } from '@/components/shared/contentText';
+import { JsonLd } from '@/components/shared/jsonLd';
 import { Link } from '@/i18n/navigation';
+import { breadcrumbData } from '@/lib/seo/structuredData';
 import { cn } from '@/lib/utils/cn';
 import { rtlMirror } from '@/lib/utils/direction';
 
@@ -16,15 +19,17 @@ interface BreadcrumbsProps {
   className?: string;
 }
 
-// Breadcrumb trail. Home is prepended automatically; the last item is the
-// current page (aria-current, not a link). Separators mirror in RTL.
-// BreadcrumbList structured data is added in Sprint 39.
+// Breadcrumb trail with matching structured data. Home is prepended
+// automatically; the last item is the current page (aria-current, not a
+// link). Separators mirror in RTL.
 export function Breadcrumbs({ items, className }: BreadcrumbsProps) {
   const t = useTranslations('Breadcrumbs');
+  const locale = useLocale();
   const trail: BreadcrumbItem[] = [{ label: t('home'), href: '/' }, ...items];
 
   return (
     <nav aria-label={t('label')} className={className}>
+      <JsonLd data={breadcrumbData(trail, locale)} />
       <ol className="text-muted flex flex-wrap items-center gap-1 text-sm">
         {trail.map((item, index) => {
           const isLast = index === trail.length - 1;
@@ -38,14 +43,14 @@ export function Breadcrumbs({ items, className }: BreadcrumbsProps) {
                   aria-current={isLast ? 'page' : undefined}
                   className={cn(isLast && 'text-foreground font-medium')}
                 >
-                  {item.label}
+                  <ContentText>{item.label}</ContentText>
                 </span>
               ) : (
                 <Link
                   href={item.href}
                   className="hover:text-foreground focus-visible:ring-ring inline-flex min-h-10 items-center rounded-md transition-colors focus-visible:ring-2 focus-visible:outline-none"
                 >
-                  {item.label}
+                  <ContentText>{item.label}</ContentText>
                 </Link>
               )}
             </li>

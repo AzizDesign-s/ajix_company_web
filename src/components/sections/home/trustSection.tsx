@@ -1,21 +1,20 @@
 import type { CSSProperties } from 'react';
 import Image from 'next/image';
 import { Quote } from 'lucide-react';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { Section } from '@/components/layout/section';
 import { Reveal } from '@/components/shared/reveal';
 import { SectionHeader } from '@/components/shared/sectionHeader';
-import { getTrustContent } from '@/lib/content/trust';
+import type { TrustContent } from '@/lib/content/trust';
+import { ContentText } from '@/components/shared/contentText';
 
 const TITLE_ID = 'home-trust-title';
 
-// Trust proof (Sprint 28): approved testimonials and client logos, or
+// Trust proof (Sprints 28, 37): approved testimonials and client logos, or
 // clearly labelled placeholders while none are approved. Placeholders never
-// imitate real people or companies.
-export function TrustSection() {
+// imitate real people or companies. Data is loaded by the page.
+export function TrustSection({ trust }: { trust: TrustContent }) {
   const t = useTranslations('Trust');
-  const locale = useLocale();
-  const trust = getTrustContent(locale);
 
   const hasTestimonials = trust.testimonials.length > 0 || trust.testimonialPlaceholders > 0;
   const hasLogos = trust.logos.length > 0 || trust.logoPlaceholders > 0;
@@ -32,12 +31,18 @@ export function TrustSection() {
               <li key={item.id} style={{ '--i': index } as CSSProperties}>
                 <figure className="border-border bg-card shadow-card flex h-full flex-col gap-4 rounded-2xl border p-6">
                   <Quote size={24} aria-hidden="true" className="text-eyebrow" />
-                  <blockquote className="text-foreground leading-relaxed">{item.quote}</blockquote>
+                  <blockquote className="text-foreground leading-relaxed">
+                    <ContentText>{item.quote}</ContentText>
+                  </blockquote>
                   <figcaption className="mt-auto">
-                    <p className="text-foreground text-sm font-semibold">{item.personName}</p>
+                    <p className="text-foreground text-sm font-semibold">
+                      <ContentText>{item.personName}</ContentText>
+                    </p>
                     {(item.personRole || item.companyName) && (
                       <p className="text-muted text-xs">
-                        {[item.personRole, item.companyName].filter(Boolean).join(', ')}
+                        <ContentText>
+                          {[item.personRole, item.companyName].filter(Boolean).join(', ')}
+                        </ContentText>
                       </p>
                     )}
                   </figcaption>
@@ -87,6 +92,7 @@ export function TrustSection() {
                   alt={logo.companyName}
                   width={logo.width}
                   height={logo.height}
+                  unoptimized={logo.src.toLowerCase().endsWith('.svg')}
                   className="max-h-10 w-auto object-contain"
                 />
               </li>

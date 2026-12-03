@@ -23,28 +23,30 @@ import {
 } from '@/lib/content/caseStudies';
 import { buildPageMetadata } from '@/lib/seo/metadata';
 import { rtlMirror } from '@/lib/utils/direction';
+import { ContentText } from '@/components/shared/contentText';
 
 type CaseStudyPageProps = {
   params: Promise<{ locale: string; slug: string }>;
 };
 
 // Only approved case studies exist; any other slug is a 404.
-export const dynamicParams = false;
+export const dynamicParams = true;
 
-export function generateStaticParams() {
-  return getCaseStudySlugs().map((slug) => ({ slug }));
+export async function generateStaticParams() {
+  return (await getCaseStudySlugs()).map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: CaseStudyPageProps): Promise<Metadata> {
   const locale = await resolveLocale(params);
   const { slug } = await params;
-  const item = getCaseStudyBySlug(slug, locale);
+  const item = await getCaseStudyBySlug(slug, locale);
   if (!item) return {};
   return buildPageMetadata({
     locale,
     path: dynamicRoutes.caseStudy(item.slug),
     title: item.title,
     description: item.summary,
+    seo: item.seo,
   });
 }
 
@@ -57,14 +59,14 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
   const locale = await resolveLocale(params);
   setRequestLocale(locale);
   const { slug } = await params;
-  const item = getCaseStudyBySlug(slug, locale);
+  const item = await getCaseStudyBySlug(slug, locale);
   if (!item) notFound();
 
   const t = await getTranslations('CaseStudy');
   const w = await getTranslations('WorkPage');
   const n = await getTranslations('Navigation');
   const i = await getTranslations('Industries');
-  const others = getAllCaseStudies(locale)
+  const others = (await getAllCaseStudies(locale))
     .filter((entry) => entry.slug !== item.slug)
     .slice(0, 3);
   const quoteHref = quoteLinkFor({ service: item.services[0]?.slug });
@@ -75,6 +77,7 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
         breadcrumbs={[{ label: n('work'), href: staticRoutes.work }, { label: item.title }]}
         eyebrow={t('eyebrow')}
         title={item.title}
+        englishOnly={Boolean(item.lang)}
         description={item.summary}
         actions={
           <Button
@@ -97,7 +100,7 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
             height={item.cover.height}
             sizes="(min-width: 1024px) 66vw, 100vw"
             preload
-            className="border-border aspect-[520/213] h-auto w-full rounded-2xl border object-cover"
+            className="border-border aspect-520/213 h-auto w-full rounded-2xl border object-cover"
           />
           <aside
             aria-labelledby="case-details-title"
@@ -117,7 +120,7 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
                 {item.services.map((service) => (
                   <li key={service.id}>
                     <Link href={service.href} className={linkClasses}>
-                      {service.title}
+                      <ContentText>{service.title}</ContentText>
                     </Link>
                   </li>
                 ))}
@@ -156,7 +159,9 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
           <dl className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {item.outcomes.map((outcome) => (
               <div key={outcome.key} className="border-border bg-card rounded-2xl border p-6">
-                <dt className="text-muted text-sm">{outcome.label}</dt>
+                <dt className="text-muted text-sm">
+                  <ContentText>{outcome.label}</ContentText>
+                </dt>
                 <dd className="font-heading text-foreground mt-1 text-2xl font-bold">
                   {outcome.value}
                 </dd>

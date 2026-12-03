@@ -3,6 +3,7 @@ import type { LucideIcon } from 'lucide-react';
 import { Breadcrumbs, type BreadcrumbItem } from '@/components/shared/breadcrumbs';
 import { GridBackground } from '@/components/shared/gridBackground';
 import { SectionHeader } from '@/components/shared/sectionHeader';
+import { useTranslations } from 'next-intl';
 
 interface PageHeaderProps {
   breadcrumbs: readonly BreadcrumbItem[];
@@ -16,6 +17,8 @@ interface PageHeaderProps {
   /** Short note below the actions (e.g. a preview-demo explanation). */
   note?: ReactNode;
   titleId?: string;
+  /** Shows a note that some content is in English only (Arabic pages). */
+  englishOnly?: boolean;
 }
 
 // Inner-page header: grid background, breadcrumbs, h1 and optional actions.
@@ -29,7 +32,9 @@ export function PageHeader({
   actions,
   note,
   titleId = 'page-title',
+  englishOnly = false,
 }: PageHeaderProps) {
+  const t = useTranslations('Common');
   return (
     <section aria-labelledby={titleId} className="relative overflow-hidden">
       <GridBackground />
@@ -55,6 +60,7 @@ export function PageHeader({
           />
           {actions && <div className="flex flex-wrap items-center gap-4">{actions}</div>}
           {note && <div className="text-muted max-w-2xl text-sm leading-relaxed">{note}</div>}
+          {englishOnly && <p className="text-muted text-sm">{t('englishOnly')}</p>}
         </div>
       </div>
     </section>

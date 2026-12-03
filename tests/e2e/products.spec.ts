@@ -46,7 +46,7 @@ test.describe('product detail template', () => {
       await expect(main.getByRole('heading', { level: 1 })).toHaveText(name);
 
       const header = main.locator('section[aria-labelledby="page-title"]');
-      await expect(header.getByText('In development')).toBeVisible();
+      await expect(header.getByText('Status: In development')).toBeVisible();
       await expect(header.getByRole('link', { name: 'Get a Quote' })).toHaveAttribute(
         'href',
         `/en/contact?product=${slug}`,
@@ -76,7 +76,7 @@ test.describe('product detail template', () => {
     await page.goto('/ar/products/hrms');
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     const header = page.getByRole('main').locator('section[aria-labelledby="page-title"]');
-    await expect(header.getByText('قيد التطوير')).toBeVisible();
+    await expect(header.getByText('الحالة: قيد التطوير')).toBeVisible();
     await expect(header.getByRole('link', { name: 'اطلب عرضًا تمهيديًا' })).toHaveAttribute(
       'href',
       '/ar/book-appointment?product=hrms',

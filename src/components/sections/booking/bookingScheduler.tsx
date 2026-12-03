@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { BOOKING_TOPICS, calendlyUrl, type BookingTopic } from '@/config/booking';
 import { Link } from '@/i18n/navigation';
+import { trackEvent } from '@/lib/analytics/runtime';
 
 const CALENDLY_ORIGIN = 'https://calendly.com';
 
@@ -41,11 +42,12 @@ export function BookingScheduler({ baseUrl, initialTopic, fallbackHrefs }: Booki
         (data as { event?: unknown }).event === 'calendly.event_scheduled'
       ) {
         setBooked(true);
+        trackEvent('booking_reported', { topic });
       }
     }
     window.addEventListener('message', handleMessage);
     return () => window.removeEventListener('message', handleMessage);
-  }, [embedDomain]);
+  }, [embedDomain, topic]);
 
   if (booked) {
     return (
@@ -132,7 +134,10 @@ export function BookingScheduler({ baseUrl, initialTopic, fallbackHrefs }: Booki
               <Button
                 variant="gradient"
                 size="md"
-                onClick={() => setEmbedDomain(window.location.host)}
+                onClick={() => {
+                  setEmbedDomain(window.location.host);
+                  trackEvent('booking_open', { topic, method: 'embed' });
+                }}
               >
                 {t('loadButton')}
               </Button>
@@ -143,6 +148,7 @@ export function BookingScheduler({ baseUrl, initialTopic, fallbackHrefs }: Booki
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
           <a
             href={calendlyUrl(baseUrl, topic)}
+            onClick={() => trackEvent('booking_open', { topic, method: 'new_tab' })}
             target="_blank"
             rel="noopener noreferrer"
             className={`${linkClasses} inline-flex items-center gap-1`}

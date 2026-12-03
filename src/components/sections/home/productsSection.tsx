@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { Section } from '@/components/layout/section';
 import { OfferingCard } from '@/components/sections/home/offeringCard';
 import { ProductStatusBadge } from '@/components/shared/productStatusBadge';
@@ -10,18 +10,16 @@ import { Button } from '@/components/ui/button';
 import { megaMenus } from '@/config/navigation';
 import { staticRoutes } from '@/config/routes';
 import { Link } from '@/i18n/navigation';
-import { getAllProducts } from '@/lib/content/products';
+import type { ProductView } from '@/lib/content/products';
 import { rtlMirror } from '@/lib/utils/direction';
 
 const TITLE_ID = 'home-products-title';
 
 // Homepage products section: product data and release-status badges come
-// from the product repository (Sprint 21).
-export function ProductsSection() {
+// from the product repository (loaded by the page).
+export function ProductsSection({ products }: { products: readonly ProductView[] }) {
   const t = useTranslations('Home.products');
   const m = useTranslations('MegaMenu');
-  const locale = useLocale();
-  const products = getAllProducts(locale);
 
   return (
     <Section labelledBy={TITLE_ID}>

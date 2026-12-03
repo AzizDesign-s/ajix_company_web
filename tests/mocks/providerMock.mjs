@@ -2,6 +2,7 @@
 // Cloudflare Turnstile for integration tests (Sprint 36). TEST-ONLY: started
 // by Playwright, accepts only fake keys, never used in production.
 // Control endpoints: GET /__health, POST /__reset, POST /__control, GET /__state.
+import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 
 const PORT = Number(process.env.PROVIDER_MOCK_PORT ?? 3199);
@@ -41,7 +42,7 @@ function parseJson(buffer) {
   return text ? JSON.parse(text) : {};
 }
 
-// Minimal PostgREST filters: eq.<v>, lt.<v>, in.(a,b)
+// Minimal PostgREST filters: eq.<v>, gt.<v>, lt.<v>, in.(a,b)
 function matches(row, params) {
   for (const [key, raw] of params) {
     if (RESERVED_PARAMS.has(key)) continue;
@@ -49,6 +50,7 @@ function matches(row, params) {
     const operand = rest.join('.');
     const value = row[key];
     if (op === 'eq' && String(value) !== operand) return false;
+    if (op === 'gt' && !(String(value) > operand)) return false;
     if (op === 'lt') {
       const less = typeof value === 'number' ? value < Number(operand) : String(value) < operand;
       if (!less) return false;
@@ -64,7 +66,11 @@ function matches(row, params) {
 function snapshot() {
   return {
     tables: Object.fromEntries(TABLES.map((name) => [name, [...state.tables[name].values()]])),
-    objects: [...state.objects.entries()].map(([path, info]) => ({ path, ...info })),
+    objects: [...state.objects.entries()].map(([path, { body, ...info }]) => ({
+      path,
+      ...info,
+      sha256: createHash('sha256').update(body).digest('hex'),
+    })),
     rateLimitKeys: [...state.rateLimits.keys()],
     deliveries: [...state.deliveries.values()],
     log: state.log,
@@ -125,6 +131,7 @@ const server = createServer(async (req, res) => {
       to: Array.isArray(message.to) ? message.to[0] : message.to,
       replyTo: message.reply_to,
       subject: message.subject,
+      text: message.text,
     };
     state.deliveries.set(key, delivery);
     return send(res, 200, { id: delivery.id });
@@ -156,10 +163,18 @@ const server = createServer(async (req, res) => {
       const full = `${bucket}/${objectPath}`;
       if (state.objects.has(full)) return send(res, 409, { error: 'Duplicate' });
       state.objects.set(full, {
+        body,
         size: body.length,
         contentType: String(req.headers['content-type'] ?? ''),
       });
       return send(res, 200, { Key: full });
+    }
+    if (method === 'GET' && objectPath) {
+      const stored = state.objects.get([bucket, objectPath].join('/'));
+      // Like the real service: HTTP 400 with the real code in the body.
+      if (!stored) return send(res, 400, { statusCode: '404', error: 'not_found' });
+      res.writeHead(200, { 'Content-Type': stored.contentType });
+      return res.end(stored.body);
     }
     if (method === 'DELETE' && !objectPath) {
       const { prefixes = [] } = parseJson(body);
@@ -186,11 +201,10 @@ const server = createServer(async (req, res) => {
     }
     if (method === 'GET') {
       const limit = Number(url.searchParams.get('limit') ?? 1000);
-      return send(
-        res,
-        200,
-        [...table.values()].filter((row) => matches(row, params)).slice(0, limit),
-      );
+      const [column] = (url.searchParams.get('order') ?? '').split('.');
+      const rows = [...table.values()].filter((row) => matches(row, params));
+      if (column) rows.sort((a, b) => String(a[column]).localeCompare(String(b[column])));
+      return send(res, 200, rows.slice(0, limit));
     }
     if (method === 'PATCH') {
       const patch = parseJson(body);

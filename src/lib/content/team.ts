@@ -1,6 +1,6 @@
-import { team } from '@/content/team';
 import type { Locale } from '@/i18n/routing';
 import { localize } from '@/lib/content/localize';
+import { getContent } from '@/lib/content/source';
 
 export interface TeamMemberView {
   id: string;
@@ -17,7 +17,8 @@ export interface TeamMemberView {
 }
 
 /** Published leadership in display order (consent required). */
-export function getLeadership(locale: Locale): TeamMemberView[] {
+export async function getLeadership(locale: Locale): Promise<TeamMemberView[]> {
+  const { team } = await getContent();
   return [...team]
     .filter((member) => member.consentConfirmed)
     .sort((a, b) => a.order - b.order)

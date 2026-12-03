@@ -2,6 +2,7 @@ import { ArrowUpRight, Briefcase, Clock, MapPin } from 'lucide-react';
 import { JobSampleBadge } from '@/components/sections/careers/jobBadges';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/utils/cn';
+import { ContentText } from '@/components/shared/contentText';
 import { rtlMirror } from '@/lib/utils/direction';
 
 export interface JobCardData {
@@ -36,7 +37,9 @@ export function JobCard({ item }: { item: JobCardData }) {
           href={item.href}
           className="focus-visible:ring-ring inline-flex items-start gap-2 rounded-sm after:absolute after:inset-0 after:rounded-2xl focus-visible:ring-2 focus-visible:outline-none"
         >
-          <span>{item.title}</span>
+          <span>
+            <ContentText>{item.title}</ContentText>
+          </span>
           <ArrowUpRight size={18} aria-hidden="true" className={cn('mt-1 shrink-0', rtlMirror)} />
         </Link>
       </h3>
@@ -44,11 +47,13 @@ export function JobCard({ item }: { item: JobCardData }) {
         {meta.map(({ key, Icon, label }) => (
           <li key={key} className="inline-flex items-center gap-2">
             <Icon size={16} aria-hidden="true" className="shrink-0" />
-            {label}
+            <ContentText>{label}</ContentText>
           </li>
         ))}
       </ul>
-      <p className="text-foreground/80 leading-relaxed">{item.summary}</p>
+      <p className="text-foreground/80 leading-relaxed">
+        <ContentText>{item.summary}</ContentText>
+      </p>
     </article>
   );
 }

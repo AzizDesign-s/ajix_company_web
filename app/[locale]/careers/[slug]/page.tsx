@@ -14,28 +14,33 @@ import { resolveLocale } from '@/i18n/params';
 import { getJobBySlug, getJobSlugs } from '@/lib/content/jobs';
 import { buildPageMetadata } from '@/lib/seo/metadata';
 import { rtlMirror } from '@/lib/utils/direction';
+import { ContentText } from '@/components/shared/contentText';
+
+// Rebuilt at most hourly, so a job closes on the site after its closing date.
+export const revalidate = 3600;
 
 type JobPageProps = {
   params: Promise<{ locale: string; slug: string }>;
 };
 
 // Every known job (open or closed) is generated; any other slug is a 404.
-export const dynamicParams = false;
+export const dynamicParams = true;
 
-export function generateStaticParams() {
-  return getJobSlugs().map((slug) => ({ slug }));
+export async function generateStaticParams() {
+  return (await getJobSlugs()).map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: JobPageProps): Promise<Metadata> {
   const locale = await resolveLocale(params);
   const { slug } = await params;
-  const job = getJobBySlug(slug, locale);
+  const job = await getJobBySlug(slug, locale);
   if (!job) return {};
   const metadata = buildPageMetadata({
     locale,
     path: dynamicRoutes.job(job.slug),
     title: job.title,
     description: job.summary,
+    seo: job.seo,
   });
   // Closed and sample vacancies are never indexed.
   return job.isOpen && !job.isSample
@@ -49,7 +54,7 @@ export default async function JobPage({ params }: JobPageProps) {
   const locale = await resolveLocale(params);
   setRequestLocale(locale);
   const { slug } = await params;
-  const job = getJobBySlug(slug, locale);
+  const job = await getJobBySlug(slug, locale);
   if (!job) notFound();
 
   const t = await getTranslations('JobDetail');
@@ -86,6 +91,7 @@ export default async function JobPage({ params }: JobPageProps) {
         breadcrumbs={[{ label: n('careers'), href: staticRoutes.careers }, { label: job.title }]}
         eyebrow={departmentLabel}
         title={job.title}
+        englishOnly={Boolean(job.lang)}
         description={job.summary}
         meta={
           <>
@@ -154,7 +160,9 @@ export default async function JobPage({ params }: JobPageProps) {
                   <dt className="text-muted text-xs font-semibold tracking-widest uppercase">
                     {detail.label}
                   </dt>
-                  <dd className="text-foreground mt-1">{detail.value}</dd>
+                  <dd className="text-foreground mt-1">
+                    <ContentText>{detail.value}</ContentText>
+                  </dd>
                 </div>
               ))}
             </dl>
@@ -163,11 +171,7 @@ export default async function JobPage({ params }: JobPageProps) {
       </Section>
 
       {job.isOpen && (
-        <Section
-          id="apply"
-          labelledBy="job-apply-title"
-          className="scroll-mt-28 items-stretch pt-0"
-        >
+        <Section id="apply" labelledBy="job-apply-title" className="items-stretch pt-0">
           <ApplicationForm jobSlug={job.slug} jobTitle={job.title} isSample={job.isSample} />
         </Section>
       )}

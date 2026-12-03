@@ -77,7 +77,7 @@ export function Navbar() {
           isScrolled && 'shadow-card',
         )}
       >
-        <Logo variant="full" preload className="shrink-0" />
+        <Logo variant="full" preload className="shrink-0 max-[380px]:[&_img]:w-20" />
 
         <nav aria-label={t('primary')} className="hidden lg:block">
           <ul className="flex items-center gap-4 xl:gap-8">

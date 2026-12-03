@@ -39,7 +39,7 @@ test.describe('contact page (Sprint 33)', () => {
       "Let's talk about your project",
     );
     await expect(main.getByRole('radio', { name: /Get a quote/ })).toBeChecked();
-    await expect(main.getByLabel('Service', { exact: true })).toBeVisible();
+    await expect(main.getByRole('combobox', { name: 'Service', exact: true })).toBeVisible();
     const details = main.getByRole('complementary', { name: 'Contact details' });
     await expect(details.getByRole('link', { name: 'hello@ajixtech.com' })).toHaveAttribute(
       'href',
@@ -50,23 +50,23 @@ test.describe('contact page (Sprint 33)', () => {
 
   test('?service= preselects the quote service', async ({ page }) => {
     await page.goto('/en/contact?service=digital-marketing');
-    await expect(page.getByRole('main').getByLabel('Service', { exact: true })).toHaveValue(
-      'digital-marketing',
-    );
+    await expect(
+      page.getByRole('main').getByRole('combobox', { name: 'Service', exact: true }),
+    ).toHaveValue('digital-marketing');
   });
 
   test('?product= preselects a product enquiry', async ({ page }) => {
     await page.goto('/en/contact?product=hrms');
     const main = page.getByRole('main');
     await expect(main.getByRole('radio', { name: /Product enquiry/ })).toBeChecked();
-    await expect(main.getByLabel('Product', { exact: true })).toHaveValue('hrms');
+    await expect(main.getByRole('combobox', { name: 'Product', exact: true })).toHaveValue('hrms');
   });
 
   test('switching intent shows the matching fields', async ({ page }) => {
     await gotoHydrated(page, '/en/contact');
     const main = page.getByRole('main');
     await main.getByRole('radio', { name: /General enquiry/ }).check();
-    await expect(main.getByLabel('Service', { exact: true })).toHaveCount(0);
+    await expect(main.getByRole('combobox', { name: 'Service', exact: true })).toHaveCount(0);
     await main.getByRole('radio', { name: /Partnership/ }).check();
     await expect(main.getByLabel('Partnership type')).toBeVisible();
     await expect(main.getByLabel('Company website')).toBeVisible();
@@ -85,10 +85,10 @@ test.describe('contact page (Sprint 33)', () => {
     await gotoHydrated(page, '/en/contact?service=custom-website-solutions');
     const main = page.getByRole('main');
     await main.getByLabel('Full name').fill('Test Customer');
-    await main.getByLabel('Email', { exact: true }).fill('customer@example.com');
+    await main.getByRole('textbox', { name: 'Email', exact: true }).fill('customer@example.com');
     await main.getByLabel('Budget (AED)').selectOption('from25to50k');
     await main
-      .getByLabel('Message', { exact: true })
+      .getByRole('textbox', { name: 'Message', exact: true })
       .fill('Synthetic test: we need a new website.');
     await main.getByLabel(/I agree that AjiX Technologies may store and use my details/).check();
     await main.getByRole('button', { name: 'Send enquiry' }).click();

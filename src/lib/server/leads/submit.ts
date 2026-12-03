@@ -1,6 +1,7 @@
 import 'server-only';
 import { createHash } from 'node:crypto';
 import { after } from 'next/server';
+import { cleanLeadSource } from '@/lib/analytics/leadSource';
 import {
   LEAD_CONSENT_VERSION,
   fieldsForIntent,
@@ -18,8 +19,10 @@ import { getServiceSlugs } from '@/lib/content/services';
 import { isRateLimited } from '@/lib/server/applications/rateLimit';
 import { leadEmails } from '@/lib/server/email/templates';
 import { getLeadStore, type StoredLead } from '@/lib/server/leads/store';
+import { reportProblem } from '@/lib/server/monitoring/alerts';
 import { deliverPending, queueEmails } from '@/lib/server/outbox/outbox';
 import { verifyBotCheck } from '@/lib/server/security/botCheck';
+import { clientAddress, isSameOrigin, readForm } from '@/lib/server/security/requestGuards';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_BODY_BYTES = 32 * 1024;
@@ -33,21 +36,6 @@ function fail(status: number, error: LeadErrorCode, fields?: LeadFieldErrors): L
   return { status, body: fields ? { ok: false, error, fields } : { ok: false, error } };
 }
 
-function clientAddress(request: Request): string {
-  const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
-  return forwarded || request.headers.get('x-real-ip') || 'local';
-}
-
-function isSameOrigin(request: Request): boolean {
-  const origin = request.headers.get('origin');
-  if (!origin) return true;
-  try {
-    return new URL(origin).host === request.headers.get('host');
-  } catch {
-    return false;
-  }
-}
-
 // Validates and stores a contact enquiry, queues its emails, and sends them
 // after the response. Never logs personal data.
 export async function submitLead(request: Request): Promise<LeadSubmitResult> {
@@ -58,12 +46,9 @@ export async function submitLead(request: Request): Promise<LeadSubmitResult> {
   const address = clientAddress(request);
   if (await isRateLimited('lead', address)) return fail(429, 'rateLimited');
 
-  let form: FormData;
-  try {
-    form = await request.formData();
-  } catch {
-    return fail(400, 'invalid');
-  }
+  const form = await readForm(request, MAX_BODY_BYTES);
+  if (form === 'tooLarge') return fail(413, 'tooLarge');
+  if (form === 'invalid') return fail(400, 'invalid');
   const value = (name: string) => {
     const entry = form.get(name);
     return typeof entry === 'string' ? entry.trim() : '';
@@ -84,8 +69,8 @@ export async function submitLead(request: Request): Promise<LeadSubmitResult> {
   const intent = input.intent;
 
   const fields = validateLead(input, {
-    serviceSlugs: getServiceSlugs(),
-    productSlugs: getProductSlugs(),
+    serviceSlugs: await getServiceSlugs(),
+    productSlugs: await getProductSlugs(),
   });
   if (hasLeadErrors(fields)) return fail(422, 'invalid', fields);
 
@@ -121,6 +106,12 @@ export async function submitLead(request: Request): Promise<LeadSubmitResult> {
       website: pick('website', input.website),
     },
     message: input.message,
+    // The form sends these only when the visitor allowed analytics.
+    source: cleanLeadSource({
+      source: value('utmSource'),
+      medium: value('utmMedium'),
+      campaign: value('utmCampaign'),
+    }),
     consent: { given: true, version: LEAD_CONSENT_VERSION, at: now },
   };
 
@@ -128,7 +119,7 @@ export async function submitLead(request: Request): Promise<LeadSubmitResult> {
   try {
     await getLeadStore().save(record);
   } catch {
-    console.error('[contact] enquiry storage failed');
+    reportProblem('enquiryNotSaved');
     return fail(500, 'server');
   }
 
@@ -136,7 +127,7 @@ export async function submitLead(request: Request): Promise<LeadSubmitResult> {
   try {
     await queueEmails('lead', id, await leadEmails(record));
   } catch {
-    console.error('[contact] email queue failed');
+    reportProblem('emailsNotQueued');
   }
 
   // 3) Send after the response; failures stay pending for the retry endpoint.
@@ -144,7 +135,7 @@ export async function submitLead(request: Request): Promise<LeadSubmitResult> {
     try {
       await deliverPending({ recordId: id });
     } catch {
-      console.error('[outbox] delivery failed');
+      reportProblem('outboxFailed');
     }
   });
 

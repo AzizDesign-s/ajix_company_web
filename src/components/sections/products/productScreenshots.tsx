@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { Section } from '@/components/layout/section';
 import { SectionHeader } from '@/components/shared/sectionHeader';
 import type { ProductScreenshotView } from '@/lib/content/products';
+import { ContentText } from '@/components/shared/contentText';
 
 const TITLE_ID = 'product-screenshots-title';
 
@@ -40,7 +41,9 @@ export function ProductScreenshots({
               sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
               className="h-auto w-full"
             />
-            <figcaption className="text-muted px-4 py-3 text-sm">{shot.alt}</figcaption>
+            <figcaption className="text-muted px-4 py-3 text-sm">
+              <ContentText>{shot.alt}</ContentText>
+            </figcaption>
           </figure>
         ))}
 

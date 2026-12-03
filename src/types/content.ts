@@ -1,6 +1,6 @@
 // Content contracts for public CMS content (Sanity). These are the shapes the
-// website reads; the matching Sanity schemas are written in Sprint 37 and must
-// stay in sync with this file.
+// website reads; the matching Sanity schemas (studio/schemaTypes) must stay in
+// sync with this file.
 //
 // Translation model (confirmed): one document per item, English and Arabic
 // fields side by side, one stable _id and one English slug shared by both
@@ -177,6 +177,7 @@ export interface Insight extends SluggedDocument {
   publicationApproved: boolean;
   publishedAt: string;
 }
+
 export type EmploymentType = 'fullTime' | 'partTime' | 'contract' | 'internship';
 
 /** Stable department keys (labels live in messages: CareersPage.departments). */
@@ -199,8 +200,12 @@ export interface Job extends SluggedDocument {
 export interface Campaign extends SluggedDocument {
   _type: 'campaign';
   title: LocalizedString;
+  summary: LocalizedString;
   body: LocalizedRichText;
-  /** ISO dates. Outside this window the campaign is not shown. */
+  /** Preselected in the enquiry form. Set a service or a product, not both. */
+  service?: Reference;
+  product?: Reference;
+  /** ISO date-times. Outside this window the campaign is not shown. */
   startsAt?: string;
   endsAt?: string;
 }

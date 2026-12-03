@@ -10,6 +10,7 @@ import { resolveLocale, type LocaleParams } from '@/i18n/params';
 import { getSearchIndex } from '@/lib/search/documents';
 import { searchDocuments } from '@/lib/search/engine';
 import { normalizeSearchQuery } from '@/lib/search/query';
+import { ContentText } from '@/components/shared/contentText';
 
 type SearchPageProps = {
   params: LocaleParams;
@@ -85,7 +86,7 @@ export default async function SearchPage({ params, searchParams }: SearchPagePro
                         lang={result.titleLang}
                         className="focus-visible:ring-ring rounded-sm after:absolute after:inset-0 after:rounded-2xl focus-visible:ring-2 focus-visible:outline-none"
                       >
-                        {result.title}
+                        <ContentText>{result.title}</ContentText>
                       </Link>
                     </h3>
                     {result.summary && (
@@ -93,7 +94,7 @@ export default async function SearchPage({ params, searchParams }: SearchPagePro
                         lang={result.summaryLang}
                         className="text-foreground/80 mt-2 text-sm leading-relaxed"
                       >
-                        {result.summary}
+                        <ContentText>{result.summary}</ContentText>
                       </p>
                     )}
                   </article>

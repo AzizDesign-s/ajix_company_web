@@ -17,8 +17,8 @@ test.describe('About page (Sprint 25)', () => {
     await expect(main.getByRole('complementary', { name: 'At a glance' })).toContainText(
       'Serving businesses across the UAE',
     );
-    await expect(main.getByRole('heading', { name: 'Our vision' })).toBeVisible();
-    await expect(main.getByRole('heading', { name: 'Our mission' })).toBeVisible();
+    await expect(main.getByRole('heading', { name: 'Our vision', exact: true })).toBeVisible();
+    await expect(main.getByRole('heading', { name: 'Our mission', exact: true })).toBeVisible();
     await expect(
       main.getByRole('region', { name: 'Our values' }).getByRole('heading', { level: 3 }),
     ).toHaveText(['Clarity', 'Craft', 'Partnership', 'Responsibility']);

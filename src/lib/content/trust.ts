@@ -1,8 +1,8 @@
-import { clientLogos } from '@/content/clientLogos';
-import { testimonials } from '@/content/testimonials';
+import { samplesEnabled } from '@/config/deployment';
 import { trustPlaceholders } from '@/content/trustPlaceholders';
 import type { Locale } from '@/i18n/routing';
 import { localize } from '@/lib/content/localize';
+import { getContent } from '@/lib/content/source';
 
 export interface TestimonialView {
   id: string;
@@ -28,7 +28,9 @@ export interface TrustContent {
   logoPlaceholders: number;
 }
 
-export function getTrustContent(locale: Locale): TrustContent {
+export async function getTrustContent(locale: Locale): Promise<TrustContent> {
+  const { testimonials, clientLogos } = await getContent();
+
   const approvedTestimonials = testimonials
     .filter((item) => item.consentConfirmed)
     .map((item) => ({
@@ -38,11 +40,11 @@ export function getTrustContent(locale: Locale): TrustContent {
       personRole: item.personRole
         ? (localize(item.personRole, locale) ?? item.personRole.en)
         : undefined,
-      companyName: item.companyName,
+      companyName: item.companyName ?? undefined,
     }));
 
   const approvedLogos = [...clientLogos]
-    .filter((item) => item.consentConfirmed)
+    .filter((item) => item.consentConfirmed && Boolean(item.logoRef))
     .sort((a, b) => a.order - b.order)
     .map((item) => ({
       id: item._id,
@@ -55,7 +57,8 @@ export function getTrustContent(locale: Locale): TrustContent {
   return {
     testimonials: approvedTestimonials,
     logos: approvedLogos,
-    testimonialPlaceholders: approvedTestimonials.length > 0 ? 0 : trustPlaceholders.testimonials,
-    logoPlaceholders: approvedLogos.length > 0 ? 0 : trustPlaceholders.logos,
+    testimonialPlaceholders:
+      approvedTestimonials.length > 0 || !samplesEnabled ? 0 : trustPlaceholders.testimonials,
+    logoPlaceholders: approvedLogos.length > 0 || !samplesEnabled ? 0 : trustPlaceholders.logos,
   };
 }

@@ -1,4 +1,5 @@
 import 'server-only';
+import { cache } from 'react';
 import { getTranslations } from 'next-intl/server';
 import { staticRoutes } from '@/config/routes';
 import type { Locale } from '@/i18n/routing';
@@ -48,6 +49,16 @@ async function buildDocuments(locale: Locale): Promise<SearchDocument[]> {
     getTranslations({ locale, namespace: 'BookingPage' }),
   ]);
 
+  const [serviceViews, productViews, caseStudyViews, industryViews, insightViews, jobViews] =
+    await Promise.all([
+      getAllServices(locale),
+      getAllProducts(locale),
+      getAllCaseStudies(locale),
+      getAllIndustries(locale),
+      getAllInsights(locale),
+      getOpenJobs(locale),
+    ]);
+
   const pages: SearchDocument[] = [
     page(
       'services',
@@ -81,7 +92,7 @@ async function buildDocuments(locale: Locale): Promise<SearchDocument[]> {
     page('booking', staticRoutes.bookAppointment, booking('metaTitle'), booking('metaDescription')),
   ];
 
-  const services: SearchDocument[] = getAllServices(locale).map((service) => ({
+  const services: SearchDocument[] = serviceViews.map((service) => ({
     id: `service-${service.slug}`,
     type: 'service',
     href: service.href,
@@ -97,7 +108,7 @@ async function buildDocuments(locale: Locale): Promise<SearchDocument[]> {
     summaryLang: service.lang,
   }));
 
-  const products: SearchDocument[] = getAllProducts(locale).map((product) => ({
+  const products: SearchDocument[] = productViews.map((product) => ({
     id: `product-${product.slug}`,
     type: 'product',
     href: product.href,
@@ -114,7 +125,7 @@ async function buildDocuments(locale: Locale): Promise<SearchDocument[]> {
     summaryLang: product.lang,
   }));
 
-  const caseStudies: SearchDocument[] = getAllCaseStudies(locale).map((item) => ({
+  const caseStudies: SearchDocument[] = caseStudyViews.map((item) => ({
     id: `case-${item.slug}`,
     type: 'caseStudy',
     href: item.href,
@@ -124,7 +135,7 @@ async function buildDocuments(locale: Locale): Promise<SearchDocument[]> {
     titleLang: item.titleLang,
   }));
 
-  const industries: SearchDocument[] = getAllIndustries(locale).map((industry) => ({
+  const industries: SearchDocument[] = industryViews.map((industry) => ({
     id: `industry-${industry.slug}`,
     type: 'industry',
     href: industry.href,
@@ -135,7 +146,7 @@ async function buildDocuments(locale: Locale): Promise<SearchDocument[]> {
     summaryLang: industry.lang,
   }));
 
-  const insights: SearchDocument[] = getAllInsights(locale)
+  const insights: SearchDocument[] = insightViews
     .filter((post) => !post.isSample)
     .map((post) => ({
       id: `insight-${post.slug}`,
@@ -146,7 +157,7 @@ async function buildDocuments(locale: Locale): Promise<SearchDocument[]> {
       body: blocksText(post.body),
     }));
 
-  const jobs: SearchDocument[] = getOpenJobs(locale)
+  const jobs: SearchDocument[] = jobViews
     .filter((job) => !job.isSample)
     .map((job) => ({
       id: `job-${job.slug}`,
@@ -165,15 +176,11 @@ async function buildDocuments(locale: Locale): Promise<SearchDocument[]> {
   return [...pages, ...services, ...products, ...caseStudies, ...industries, ...insights, ...jobs];
 }
 
-// Built once per locale per server process (content is static until the
-// CMS arrives in Sprint 37, which will add revalidation).
-const cache = new Map<Locale, Promise<PreparedDocument[]>>();
-
-export function getSearchIndex(locale: Locale): Promise<PreparedDocument[]> {
-  let index = cache.get(locale);
-  if (!index) {
-    index = buildDocuments(locale).then((docs) => docs.map(prepareDocument));
-    cache.set(locale, index);
-  }
-  return index;
-}
+/**
+ * Search index for one locale, built per request from the cached content
+ * (Sprint 37), so newly published Sanity content is searchable after the
+ * webhook revalidates it.
+ */
+export const getSearchIndex = cache(async (locale: Locale): Promise<PreparedDocument[]> => {
+  return (await buildDocuments(locale)).map(prepareDocument);
+});

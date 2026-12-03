@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import { ArrowRight } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
+import { ContentText } from '@/components/shared/contentText';
 import { rtlMirror } from '@/lib/utils/direction';
 
 export interface CaseStudyCardData {
@@ -37,14 +38,16 @@ export function CaseStudyCard({ item, readLabel }: CaseStudyCardProps) {
               key={tag}
               className="border-border text-muted rounded-full border px-3 py-1 text-xs font-medium"
             >
-              {tag}
+              <ContentText>{tag}</ContentText>
             </li>
           ))}
         </ul>
         <h3 lang={item.titleLang} className="font-heading text-foreground text-xl font-semibold">
           {item.title}
         </h3>
-        <p className="text-foreground/70 text-sm leading-relaxed">{item.summary}</p>
+        <p className="text-foreground/70 text-sm leading-relaxed">
+          <ContentText>{item.summary}</ContentText>
+        </p>
         <div className="mt-auto pt-3">
           <Link
             href={item.href}

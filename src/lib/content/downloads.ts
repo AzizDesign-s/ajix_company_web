@@ -1,8 +1,8 @@
 import { placeholderDownloads } from '@/content/productMedia';
-import { downloads } from '@/content/downloads';
 import type { Locale } from '@/i18n/routing';
 import { localize } from '@/lib/content/localize';
-import type { Reference } from '@/types/content';
+import { getContent, type ContentSnapshot } from '@/lib/content/source';
+import type { Download, Reference } from '@/types/content';
 
 export interface DownloadView {
   href: string;
@@ -11,10 +11,7 @@ export interface DownloadView {
   isPlaceholder: boolean;
 }
 
-/** Looks up a download by its document id. */
-export function getDownloadById(id: string, locale: Locale): DownloadView | undefined {
-  const item = downloads.find((download) => download._id === id);
-  if (!item) return undefined;
+function toView(item: Download, locale: Locale): DownloadView {
   return {
     href: item.fileRef,
     title: localize(item.title, locale) ?? item.title.en,
@@ -22,15 +19,28 @@ export function getDownloadById(id: string, locale: Locale): DownloadView | unde
   };
 }
 
-/** Resolves a reference (e.g. a product brochure) to a download. */
-export function getDownload(
-  reference: Reference | undefined,
+/** Resolves a download inside an already loaded snapshot (used by products). */
+export function downloadView(
+  content: ContentSnapshot,
+  reference: Reference | null | undefined,
   locale: Locale,
 ): DownloadView | undefined {
-  return reference ? getDownloadById(reference._ref, locale) : undefined;
+  if (!reference?._ref) return undefined;
+  const item = content.downloads.find((download) => download._id === reference._ref);
+  return item ? toView(item, locale) : undefined;
+}
+
+/** Looks up a download by its document id. */
+export async function getDownloadById(
+  id: string,
+  locale: Locale,
+): Promise<DownloadView | undefined> {
+  return downloadView(await getContent(), { _ref: id }, locale);
 }
 
 /** The company profile download (About page and footer). */
-export function getCompanyProfile(locale: Locale): DownloadView | undefined {
-  return getDownloadById('download-company-profile', locale);
+export async function getCompanyProfile(locale: Locale): Promise<DownloadView | undefined> {
+  const content = await getContent();
+  const item = content.downloads.find((download) => download.kind === 'companyProfile');
+  return item ? toView(item, locale) : undefined;
 }

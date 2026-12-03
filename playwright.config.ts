@@ -7,8 +7,8 @@ const MOCK_PORT = 3199;
 const MOCK_URL = `http://127.0.0.1:${MOCK_PORT}`;
 
 // Uses Playwright's bundled Chromium (install once with:
-// npx playwright install chromium). Tests run against a production build,
-// so run `npm run build` before `npm run test:e2e`.
+// npx playwright install chromium). Tests run against a build made with
+// local content: run `npm run build:test` before `npm run test:e2e`.
 export default defineConfig({
   testDir: './tests',
   fullyParallel: true,
@@ -34,20 +34,24 @@ export default defineConfig({
   ],
   webServer: [
     {
-      // E2E server: never touches real providers (local .data/ store, no
-      // email, memory limits, bot check off, stubbed Calendly link),
+      // E2E server: never touches real providers (local content, local .data/
+      // store, no email, memory limits, bot check off, stubbed Calendly),
       // whatever .env.local contains (Next never replaces set variables).
       command: `npx next start -p ${PORT}`,
       url: baseURL,
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
       env: {
+        CONTENT_SOURCE: 'local',
+        SHOW_ARABIC_DRAFTS: 'true',
+        SITE_INDEXING: 'false',
         DATA_STORE_DRIVER: 'local',
         EMAIL_DRIVER: 'disabled',
         RATE_LIMIT_DRIVER: 'memory',
         BOT_CHECK_DRIVER: 'disabled',
         OUTBOX_RETRY_SECRET: 'playwright-test-only-not-a-secret',
-        NEXT_PUBLIC_BOOKING_URL: 'https://calendly.com/ajix-test/30min',
+        CRON_SECRET: 'playwright-test-only-cron-secret',
+        SANITY_REVALIDATE_SECRET: 'playwright-test-only-revalidate',
       },
     },
     {
@@ -65,6 +69,9 @@ export default defineConfig({
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
       env: {
+        CONTENT_SOURCE: 'local',
+        SHOW_ARABIC_DRAFTS: 'false',
+        SITE_INDEXING: 'false',
         DATA_STORE_DRIVER: 'supabase',
         SUPABASE_URL: MOCK_URL,
         SUPABASE_SECRET_KEY: 'sb_secret_integration_test',
@@ -79,7 +86,6 @@ export default defineConfig({
         TURNSTILE_SECRET_KEY: 'turnstile-integration-test',
         TURNSTILE_VERIFY_URL: `${MOCK_URL}/turnstile/siteverify`,
         OUTBOX_RETRY_SECRET: 'integration-test-only',
-        NEXT_PUBLIC_BOOKING_URL: 'https://calendly.com/ajix-test/30min',
       },
     },
   ],

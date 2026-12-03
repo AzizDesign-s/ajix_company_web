@@ -36,7 +36,7 @@ export default async function ProductsPage({ params }: ProductsPageProps) {
   const t = await getTranslations('ProductsPage');
   const n = await getTranslations('Navigation');
   const m = await getTranslations('MegaMenu');
-  const products = getAllProducts(locale);
+  const products = await getAllProducts(locale);
 
   return (
     <main id="main-content">
@@ -44,6 +44,7 @@ export default async function ProductsPage({ params }: ProductsPageProps) {
         breadcrumbs={[{ label: n('products') }]}
         eyebrow={t('eyebrow')}
         title={t('title')}
+        englishOnly={products.some((item) => Boolean(item.lang))}
         description={t('description')}
       />
 

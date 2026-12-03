@@ -15,6 +15,9 @@ import { resolveLocale, type LocaleParams } from '@/i18n/params';
 import { getOpenJobs } from '@/lib/content/jobs';
 import { buildPageMetadata } from '@/lib/seo/metadata';
 
+// Rebuilt at most hourly, so a job closes on the site after its closing date.
+export const revalidate = 3600;
+
 type CareersPageProps = {
   params: LocaleParams;
 };
@@ -41,7 +44,7 @@ export default async function CareersPage({ params }: CareersPageProps) {
   setRequestLocale(locale);
   const t = await getTranslations('CareersPage');
   const n = await getTranslations('Navigation');
-  const jobs = getOpenJobs(locale);
+  const jobs = await getOpenJobs(locale);
 
   const items: JobItem[] = jobs.map((job) => ({
     slug: job.slug,
@@ -70,6 +73,7 @@ export default async function CareersPage({ params }: CareersPageProps) {
         breadcrumbs={[{ label: n('careers') }]}
         eyebrow={t('eyebrow')}
         title={t('title')}
+        englishOnly={jobs.some((item) => Boolean(item.lang))}
         description={t('description')}
         note={hasSample ? t('sampleNote') : undefined}
       />

@@ -20,28 +20,30 @@ import { resolveLocale } from '@/i18n/params';
 import { getAllIndustries, getIndustryBySlug, getIndustrySlugs } from '@/lib/content/industries';
 import { buildPageMetadata } from '@/lib/seo/metadata';
 import { rtlMirror } from '@/lib/utils/direction';
+import { ContentText } from '@/components/shared/contentText';
 
 type IndustryPageProps = {
   params: Promise<{ locale: string; slug: string }>;
 };
 
 // Only the confirmed industries exist; any other slug is a 404.
-export const dynamicParams = false;
+export const dynamicParams = true;
 
-export function generateStaticParams() {
-  return getIndustrySlugs().map((slug) => ({ slug }));
+export async function generateStaticParams() {
+  return (await getIndustrySlugs()).map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: IndustryPageProps): Promise<Metadata> {
   const locale = await resolveLocale(params);
   const { slug } = await params;
-  const industry = getIndustryBySlug(slug, locale);
+  const industry = await getIndustryBySlug(slug, locale);
   if (!industry) return {};
   return buildPageMetadata({
     locale,
     path: dynamicRoutes.industry(industry.slug),
     title: industry.title,
     description: industry.summary,
+    seo: industry.seo,
   });
 }
 
@@ -51,16 +53,16 @@ export default async function IndustryPage({ params }: IndustryPageProps) {
   const locale = await resolveLocale(params);
   setRequestLocale(locale);
   const { slug } = await params;
-  const industry = getIndustryBySlug(slug, locale);
+  const industry = await getIndustryBySlug(slug, locale);
   if (!industry) notFound();
 
   const t = await getTranslations('IndustryDetail');
   const w = await getTranslations('WorkPage');
   const n = await getTranslations('Navigation');
-  const others = getAllIndustries(locale).filter((item) => item.slug !== industry.slug);
+  const others = (await getAllIndustries(locale)).filter((item) => item.slug !== industry.slug);
 
   return (
-    <main id="main-content" lang={industry.lang}>
+    <main id="main-content">
       <PageHeader
         breadcrumbs={[
           { label: n('industries'), href: staticRoutes.industries },
@@ -68,6 +70,7 @@ export default async function IndustryPage({ params }: IndustryPageProps) {
         ]}
         eyebrow={t('eyebrow')}
         title={industry.title}
+        englishOnly={Boolean(industry.lang)}
         description={industry.summary}
         icon={industry.icon}
         actions={
@@ -154,10 +157,10 @@ export default async function IndustryPage({ params }: IndustryPageProps) {
                       <Icon size={20} aria-hidden="true" />
                     </span>
                     <h3 className="font-heading text-foreground text-lg font-semibold">
-                      {other.title}
+                      <ContentText>{other.title}</ContentText>
                     </h3>
                     <p className="text-foreground/70 mt-2 text-sm leading-relaxed">
-                      {other.summary}
+                      <ContentText>{other.summary}</ContentText>
                     </p>
                   </SpotlightCard>
                 </Link>

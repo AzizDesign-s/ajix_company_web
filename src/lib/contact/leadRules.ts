@@ -27,7 +27,9 @@ export const LEAD_LIMITS = {
 } as const;
 export const MESSAGE_MIN = 10;
 /** Bump when the consent wording changes. */
-export const LEAD_CONSENT_VERSION = 'contact-enquiry-2026-11-29';
+export const LEAD_CONSENT_VERSION = 'contact-enquiry-2026-12-03';
+/** Owner decision (Sprint 40), pending legal review. Also stated in the texts. */
+export const LEAD_RETENTION_MONTHS = 12;
 
 export type LeadField =
   | 'fullName'

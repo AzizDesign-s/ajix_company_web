@@ -66,7 +66,7 @@ test.describe('job application (Sprint 30)', () => {
     await gotoHydrated(page, OPEN);
     const form = page.getByRole('region', { name: 'Apply for this role' });
     await form.getByLabel('Full name').fill('Test Applicant');
-    await form.getByLabel('Email', { exact: true }).fill('applicant@example.com');
+    await form.getByRole('textbox', { name: 'Email', exact: true }).fill('applicant@example.com');
     await form.getByLabel('Years of experience').selectOption('threeToFive');
     await form.getByLabel('Current location').fill('Dubai, UAE');
     await form.getByLabel('Notice period').selectOption('oneMonth');

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { DemoFrame } from '@/components/sections/products/demos/demoFrame';
@@ -31,6 +31,23 @@ export function PipelineDemo() {
   const format = useFormatter();
   const [deals, setDeals] = useState<readonly SampleDeal[]>(INITIAL_DEALS);
   const [announcement, setAnnouncement] = useState('');
+  const boardRef = useRef<HTMLDivElement>(null);
+  const movedRef = useRef<{ id: SampleDeal['id']; direction: 1 | -1 } | null>(null);
+
+  // A moved deal is drawn again in another column, which would drop keyboard
+  // focus. Put it back on the same button, or on the other one at the end.
+  useEffect(() => {
+    const moved = movedRef.current;
+    if (!moved) return;
+    movedRef.current = null;
+    const buttons = boardRef.current?.querySelectorAll<HTMLButtonElement>(
+      `[data-deal="${moved.id}"] button`,
+    );
+    if (!buttons || buttons.length < 2) return;
+    const [back, forward] = [buttons[0], buttons[1]];
+    const [same, other] = moved.direction === 1 ? [forward, back] : [back, forward];
+    (same.disabled ? other : same).focus();
+  }, [deals]);
 
   function move(id: SampleDeal['id'], direction: 1 | -1) {
     const deal = deals.find((item) => item.id === id);
@@ -38,6 +55,7 @@ export function PipelineDemo() {
     const nextIndex = STAGES.indexOf(deal.stage) + direction;
     if (nextIndex < 0 || nextIndex >= STAGES.length) return;
     const nextStage = STAGES[nextIndex];
+    movedRef.current = { id, direction };
     setDeals(deals.map((item) => (item.id === id ? { ...item, stage: nextStage } : item)));
     setAnnouncement(t('moved', { deal: t(`deals.${id}`), stage: t(`stages.${nextStage}`) }));
   }
@@ -49,7 +67,7 @@ export function PipelineDemo() {
 
   return (
     <DemoFrame title={t('title')} onReset={reset}>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div ref={boardRef} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {STAGES.map((stage) => {
           const inStage = deals.filter((deal) => deal.stage === stage);
           const total = inStage.reduce((sum, deal) => sum + deal.value, 0);
@@ -76,7 +94,11 @@ export function PipelineDemo() {
                     const name = t(`deals.${deal.id}`);
                     const index = STAGES.indexOf(deal.stage);
                     return (
-                      <li key={deal.id} className="border-border bg-card rounded-lg border p-3">
+                      <li
+                        key={deal.id}
+                        data-deal={deal.id}
+                        className="border-border bg-card rounded-lg border p-3"
+                      >
                         <p className="text-foreground text-sm font-medium">{name}</p>
                         <p className="text-muted text-xs">{format.number(deal.value, 'aed')}</p>
                         <div className="mt-2 flex items-center gap-2">

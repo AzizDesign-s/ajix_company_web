@@ -3,6 +3,7 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { TurnstileWidget, type BotCheckState } from '@/components/shared/turnstileWidget';
+import { PrivacyNote } from '@/components/shared/privacyNote';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -11,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Select, type SelectOption } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { turnstileSiteKey } from '@/config/botCheck';
+import { addLeadSource, trackEvent } from '@/lib/analytics/runtime';
 import {
   BUDGET_OPTIONS,
   LEAD_FIELD_ORDER,
@@ -119,13 +121,15 @@ export function ContactForm({
     if (submitting) return;
 
     const data = new FormData(event.currentTarget);
-    const clientErrors = validateLead(readLeadInput(data), {
+    const input = readLeadInput(data);
+    const clientErrors = validateLead(input, {
       serviceSlugs: serviceOptions.map((option) => option.value),
       productSlugs: productOptions.map((option) => option.value),
     });
     if (hasLeadErrors(clientErrors)) {
       setFieldErrors(clientErrors);
       setFormError('invalid');
+      trackEvent('form_error', { form: 'contact', reason: 'invalid' });
       focusFirst(clientErrors);
       return;
     }
@@ -140,12 +144,15 @@ export function ContactForm({
     idempotencyKey.current ??= crypto.randomUUID();
     data.set('idempotencyKey', idempotencyKey.current);
     data.set('locale', locale);
+    addLeadSource(data);
+    trackEvent('form_attempt', { form: 'contact' });
 
     let response: Response;
     try {
       response = await fetch(API, { method: 'POST', body: data });
     } catch {
       setFormError('network');
+      trackEvent('form_error', { form: 'contact', reason: 'network' });
       setSubmitting(false);
       setBotReset((count) => count + 1);
       return;
@@ -160,10 +167,19 @@ export function ContactForm({
     setSubmitting(false);
 
     if (body.ok) {
+      // The server has stored the enquiry: this is the real conversion.
+      trackEvent('generate_lead', {
+        event_id: crypto.randomUUID(),
+        enquiry_type: intent,
+        service: input.service || undefined,
+        product: input.product || undefined,
+        site_language: locale,
+      });
       setReference(body.reference);
       return;
     }
     setFormError(body.error);
+    trackEvent('form_error', { form: 'contact', reason: body.error });
     setBotReset((count) => count + 1);
     if (body.fields) {
       setFieldErrors(body.fields);
@@ -173,7 +189,10 @@ export function ContactForm({
 
   if (reference) {
     return (
-      <div className="border-border bg-card flex flex-col gap-4 rounded-2xl border p-8">
+      <div
+        data-clarity-mask="true"
+        className="border-border bg-card flex flex-col gap-4 rounded-2xl border p-8"
+      >
         <h2
           id="contact-form-title"
           ref={(node) => {
@@ -191,7 +210,10 @@ export function ContactForm({
   }
 
   return (
-    <div className="border-border bg-card flex flex-col gap-6 rounded-2xl border p-6 md:p-8">
+    <div
+      data-clarity-mask="true"
+      className="border-border bg-card flex flex-col gap-6 rounded-2xl border p-6 md:p-8"
+    >
       <div className="flex flex-col gap-2">
         <h2 id="contact-form-title" className="font-heading text-foreground text-2xl font-semibold">
           {t('title')}
@@ -393,6 +415,7 @@ export function ContactForm({
           error={errorFor('consent')}
           className="md:col-span-2"
         />
+        <PrivacyNote className="-mt-3 md:col-span-2" />
 
         {/* Spam trap: hidden from people and assistive technology. */}
         <div

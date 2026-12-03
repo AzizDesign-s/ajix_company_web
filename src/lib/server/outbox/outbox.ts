@@ -1,9 +1,10 @@
 import 'server-only';
-import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { sendEmail, type EmailMessage } from '@/lib/server/email/resend';
 import { getSupabaseConfig, type SupabaseConfig } from '@/lib/server/integrations';
-import { insertRow, selectRows, updateRows } from '@/lib/server/supabase/rest';
+import { reportProblem } from '@/lib/server/monitoring/alerts';
+import { deleteRows, insertRow, selectRows, updateRows } from '@/lib/server/supabase/rest';
 
 export type EmailKind =
   | 'leadNotification'
@@ -210,6 +211,24 @@ export async function queueEmails(
   );
 }
 
+/** Deletes all queued and sent emails of the given records (retention). */
+export async function deleteEmails(recordIds: readonly string[]): Promise<void> {
+  if (recordIds.length === 0) return;
+  const config = getSupabaseConfig();
+  if (config) {
+    await deleteRows(config, 'email_outbox', `record_id=in.(${recordIds.join(',')})`);
+    return;
+  }
+  let names: string[];
+  try {
+    names = await readdir(LOCAL_ROOT);
+  } catch {
+    return;
+  }
+  const expired = names.filter((name) => recordIds.some((id) => name.startsWith(`${id}.`)));
+  await Promise.all(expired.map((name) => rm(path.join(LOCAL_ROOT, name), { force: true })));
+}
+
 /** Sends pending emails (optionally for one record). Never throws per email. */
 export async function deliverPending(
   options: { recordId?: string; limit?: number } = {},
@@ -248,5 +267,6 @@ export async function deliverPending(
     else report.pending += 1;
   }
 
+  if (report.failed > 0) reportProblem('emailNotDelivered');
   return report;
 }

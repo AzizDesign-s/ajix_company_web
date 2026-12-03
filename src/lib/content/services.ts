@@ -1,11 +1,12 @@
 import { Code, type LucideIcon } from 'lucide-react';
-import { serviceFaqs, services } from '@/content/services';
 import { megaMenus } from '@/config/navigation';
 import { dynamicRoutes } from '@/config/routes';
 import type { Locale } from '@/i18n/routing';
-import { getCaseStudyTeasersForService, type CaseStudyTeaserView } from '@/lib/content/caseStudies';
+import { caseStudyTeasersForService, type CaseStudyTeaserView } from '@/lib/content/caseStudies';
 import { localize } from '@/lib/content/localize';
+import { getContent, type ContentSnapshot } from '@/lib/content/source';
 import type { Localized, RichTextBlock, Service } from '@/types/content';
+import { seoView, type SeoView } from '@/lib/content/seo';
 
 export interface ServiceFaqView {
   id: string;
@@ -25,8 +26,7 @@ export interface ServiceView {
   faqs: ServiceFaqView[];
   /** Approved case studies that used this service (empty hides the section). */
   relatedWork: CaseStudyTeaserView[];
-  seoTitle?: string;
-  seoDescription?: string;
+  seo: SeoView;
   /**
    * Set to 'en' when an Arabic page falls back to English source text.
    * INTERIM rule until the untranslated-content decision in Sprint 38.
@@ -41,12 +41,12 @@ function text<T>(field: Localized<T>, locale: Locale): T {
   return localize(field, locale) ?? field.en;
 }
 
-function toView(service: Service, locale: Locale): ServiceView {
+function toView(content: ContentSnapshot, service: Service, locale: Locale): ServiceView {
   const href = dynamicRoutes.service(service.slug.current);
   const fallback = locale === 'ar' && service.translation.ar === 'missing';
 
   const faqs = service.faqs
-    .map((reference) => serviceFaqs.find((faq) => faq._id === reference._ref))
+    .map((reference) => content.faqs.find((faq) => faq._id === reference._ref))
     .filter((faq) => faq !== undefined)
     .map((faq) => ({
       id: faq._id,
@@ -64,25 +64,31 @@ function toView(service: Service, locale: Locale): ServiceView {
     deliverables: service.deliverables.map((item) => text(item, locale)),
     processSteps: service.processSteps.map((item) => text(item, locale)),
     faqs,
-    relatedWork: getCaseStudyTeasersForService(service._id, locale),
-    seoTitle: service.seo?.title ? text(service.seo.title, locale) : undefined,
-    seoDescription: service.seo?.description ? text(service.seo.description, locale) : undefined,
+    relatedWork: caseStudyTeasersForService(content, service._id, locale),
+    seo: seoView(service, locale),
     lang: fallback ? 'en' : undefined,
   };
 }
 
 /** All services in display order. */
-export function getAllServices(locale: Locale): ServiceView[] {
-  return [...services].sort((a, b) => a.order - b.order).map((service) => toView(service, locale));
+export async function getAllServices(locale: Locale): Promise<ServiceView[]> {
+  const content = await getContent();
+  return [...content.services]
+    .sort((a, b) => a.order - b.order)
+    .map((service) => toView(content, service, locale));
 }
 
 /** One service by slug, or undefined when it does not exist. */
-export function getServiceBySlug(slug: string, locale: Locale): ServiceView | undefined {
-  const service = services.find((item) => item.slug.current === slug);
-  return service ? toView(service, locale) : undefined;
+export async function getServiceBySlug(
+  slug: string,
+  locale: Locale,
+): Promise<ServiceView | undefined> {
+  const content = await getContent();
+  const service = content.services.find((item) => item.slug.current === slug);
+  return service ? toView(content, service, locale) : undefined;
 }
 
 /** Slugs for static generation. */
-export function getServiceSlugs(): string[] {
-  return services.map((service) => service.slug.current);
+export async function getServiceSlugs(): Promise<string[]> {
+  return (await getContent()).services.map((service) => service.slug.current);
 }

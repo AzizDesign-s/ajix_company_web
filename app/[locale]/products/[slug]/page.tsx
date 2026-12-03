@@ -9,6 +9,7 @@ import { ProductDemoSection } from '@/components/sections/products/productDemoSe
 import { ProductFeatures } from '@/components/sections/products/productFeatures';
 import { ProductScreenshots } from '@/components/sections/products/productScreenshots';
 import { ContactCta } from '@/components/shared/contactCta';
+import { JsonLd } from '@/components/shared/jsonLd';
 import { PageHeader } from '@/components/shared/pageHeader';
 import { ProductStatusBadge } from '@/components/shared/productStatusBadge';
 import { Reveal } from '@/components/shared/reveal';
@@ -20,6 +21,7 @@ import { dynamicRoutes, staticRoutes } from '@/config/routes';
 import { resolveLocale } from '@/i18n/params';
 import { getAllProducts, getProductBySlug, getProductSlugs } from '@/lib/content/products';
 import { buildPageMetadata } from '@/lib/seo/metadata';
+import { productData } from '@/lib/seo/structuredData';
 import { rtlMirror } from '@/lib/utils/direction';
 
 type ProductPageProps = {
@@ -28,22 +30,23 @@ type ProductPageProps = {
 
 // Only confirmed products exist; any other slug is a 404. ("compare" is a
 // separate static route and takes precedence.)
-export const dynamicParams = false;
+export const dynamicParams = true;
 
-export function generateStaticParams() {
-  return getProductSlugs().map((slug) => ({ slug }));
+export async function generateStaticParams() {
+  return (await getProductSlugs()).map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
   const locale = await resolveLocale(params);
   const { slug } = await params;
-  const product = getProductBySlug(slug, locale);
+  const product = await getProductBySlug(slug, locale);
   if (!product) return {};
   return buildPageMetadata({
     locale,
     path: dynamicRoutes.product(product.slug),
-    title: product.seoTitle ?? product.name,
-    description: product.seoDescription ?? product.summary,
+    title: product.name,
+    description: product.summary,
+    seo: product.seo,
   });
 }
 
@@ -53,13 +56,13 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const locale = await resolveLocale(params);
   setRequestLocale(locale);
   const { slug } = await params;
-  const product = getProductBySlug(slug, locale);
+  const product = await getProductBySlug(slug, locale);
   if (!product) notFound();
 
   const t = await getTranslations('ProductDetail');
   const c = await getTranslations('ProductCta');
   const n = await getTranslations('Navigation');
-  const related = getAllProducts(locale).filter((item) => item.slug !== product.slug);
+  const related = (await getAllProducts(locale)).filter((item) => item.slug !== product.slug);
   const quoteHref = quoteLinkFor({ product: product.slug });
   const showScreenshots = product.screenshots.length > 0 || product.screenshotPlaceholders > 0;
 
@@ -69,7 +72,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
   ].filter((note): note is string => note !== null);
 
   return (
-    <main id="main-content" lang={product.lang}>
+    <main id="main-content">
+      <JsonLd data={productData(product, locale)} />
       <PageHeader
         breadcrumbs={[
           { label: n('products'), href: staticRoutes.products },
@@ -77,6 +81,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
         ]}
         eyebrow={t('eyebrow')}
         title={product.name}
+        englishOnly={Boolean(product.lang)}
         description={product.summary}
         icon={product.icon}
         meta={<ProductStatusBadge status={product.status} />}

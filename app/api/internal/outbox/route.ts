@@ -1,40 +1,42 @@
-import { createHash, timingSafeEqual } from 'node:crypto';
 import { NextResponse } from 'next/server';
+import { purgeExpiredApplications } from '@/lib/server/applications/store';
+import { purgeExpiredLeads } from '@/lib/server/leads/store';
+import { reportProblem } from '@/lib/server/monitoring/alerts';
 import { deliverPending } from '@/lib/server/outbox/outbox';
-import { readServerEnv } from '@/lib/server/serverEnv';
+import { NO_STORE, refuseMaintenance } from '@/lib/server/security/maintenance';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+// Seconds. Sending up to 50 waiting emails takes longer than a normal request.
+export const maxDuration = 60;
 
-const NO_STORE = { 'Cache-Control': 'no-store' };
-
-// Constant-time comparison of equal-length digests.
-function matches(provided: string, expected: string): boolean {
-  const a = createHash('sha256').update(provided).digest();
-  const b = createHash('sha256').update(expected).digest();
-  return timingSafeEqual(a, b);
+// Deletes enquiries and applications past their retention period. Expired
+// data goes first, so its emails are never retried.
+async function runRetention(): Promise<'ok' | 'failed'> {
+  const results = await Promise.allSettled([purgeExpiredLeads(), purgeExpiredApplications()]);
+  if (results.every((result) => result.status === 'fulfilled')) return 'ok';
+  reportProblem('retentionFailed');
+  return 'failed';
 }
 
-// Retries pending outbox emails (Sprint 34). Protected by a shared secret in
-// the x-outbox-secret header; disabled (404) when no secret is configured.
-// A scheduled job will call this once hosting is chosen.
-export async function POST(request: Request) {
-  const secret = readServerEnv('OUTBOX_RETRY_SECRET');
-  if (!secret) {
-    return NextResponse.json({ ok: false, error: 'disabled' }, { status: 404, headers: NO_STORE });
-  }
-  if (!matches(request.headers.get('x-outbox-secret') ?? '', secret)) {
-    return NextResponse.json(
-      { ok: false, error: 'unauthorized' },
-      { status: 401, headers: NO_STORE },
-    );
-  }
+// Maintenance run (Sprints 34, 40, 44): deletes expired personal data and
+// retries pending emails. Protected by a secret; disabled (404) without one.
+async function runMaintenance(request: Request) {
+  const refusal = refuseMaintenance(request);
+  if (refusal) return refusal;
 
+  const retention = await runRetention();
   try {
     const report = await deliverPending({ limit: 50 });
-    return NextResponse.json({ ok: true, ...report }, { headers: NO_STORE });
+    return NextResponse.json({ ok: true, ...report, retention }, { headers: NO_STORE });
   } catch {
-    console.error('[outbox] retry run failed');
-    return NextResponse.json({ ok: false, error: 'server' }, { status: 500, headers: NO_STORE });
+    reportProblem('outboxFailed');
+    return NextResponse.json(
+      { ok: false, error: 'server', retention },
+      { status: 500, headers: NO_STORE },
+    );
   }
 }
+
+// GET: Vercel's daily job (vercel.json). POST: started by hand.
+export { runMaintenance as GET, runMaintenance as POST };

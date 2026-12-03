@@ -30,11 +30,11 @@ test.describe('homepage industries, work, process and technology', () => {
     );
   });
 
-  test('Our Work stays hidden while no approved case studies exist', async ({ page }) => {
+  test('Our Work shows three approved case studies', async ({ page }) => {
     await page.goto('/en');
-    await expect(
-      page.getByRole('main').getByRole('heading', { name: 'Selected work' }),
-    ).toHaveCount(0);
+    const section = page.getByRole('region', { name: 'Selected work' });
+    await expect(section.getByRole('heading', { level: 3 })).toHaveCount(3);
+    await expect(section.locator('a[href="/en/work"]')).toHaveCount(1);
   });
 
   test('process lists the four confirmed steps in order', async ({ page }) => {

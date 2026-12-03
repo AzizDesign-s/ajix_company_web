@@ -3,6 +3,7 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { TurnstileWidget, type BotCheckState } from '@/components/shared/turnstileWidget';
+import { PrivacyNote } from '@/components/shared/privacyNote';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -11,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { turnstileSiteKey } from '@/config/botCheck';
+import { trackEvent } from '@/lib/analytics/runtime';
 import {
   EXPERIENCE_OPTIONS,
   FIELD_ORDER,
@@ -74,6 +76,11 @@ export function ApplicationForm({ jobSlug, jobTitle, isSample }: ApplicationForm
   const [botState, setBotState] = useState<BotCheckState>('loading');
   const [botReset, setBotReset] = useState(0);
 
+  // Test applications to sample vacancies are never counted.
+  function trackError(reason: string) {
+    if (!isSample) trackEvent('form_error', { form: 'application', reason });
+  }
+
   function focusFirst(errors: FieldErrors) {
     const first = FIELD_ORDER.find((field) => errors[field]);
     if (first) document.getElementById(idFor(first))?.focus();
@@ -103,6 +110,7 @@ export function ApplicationForm({ jobSlug, jobTitle, isSample }: ApplicationForm
     if (hasErrors(clientErrors)) {
       setFieldErrors(clientErrors);
       setFormError('invalid');
+      trackError('invalid');
       focusFirst(clientErrors);
       return;
     }
@@ -118,12 +126,14 @@ export function ApplicationForm({ jobSlug, jobTitle, isSample }: ApplicationForm
     data.set('idempotencyKey', idempotencyKey.current);
     data.set('jobSlug', jobSlug);
     data.set('locale', locale);
+    if (!isSample) trackEvent('form_attempt', { form: 'application' });
 
     let response: Response;
     try {
       response = await fetch(API, { method: 'POST', body: data });
     } catch {
       setFormError('network');
+      trackError('network');
       setSubmitting(false);
       setBotReset((count) => count + 1);
       return;
@@ -138,10 +148,18 @@ export function ApplicationForm({ jobSlug, jobTitle, isSample }: ApplicationForm
     setSubmitting(false);
 
     if (body.ok) {
+      if (!isSample) {
+        trackEvent('job_application', {
+          event_id: crypto.randomUUID(),
+          job: jobSlug,
+          site_language: locale,
+        });
+      }
       setReference(body.reference);
       return;
     }
     setFormError(body.error);
+    trackError(body.error);
     setBotReset((count) => count + 1);
     if (body.fields) {
       setFieldErrors(body.fields);
@@ -151,7 +169,10 @@ export function ApplicationForm({ jobSlug, jobTitle, isSample }: ApplicationForm
 
   if (reference) {
     return (
-      <div className="border-border bg-card flex flex-col gap-4 rounded-2xl border p-8">
+      <div
+        data-clarity-mask="true"
+        className="border-border bg-card flex flex-col gap-4 rounded-2xl border p-8"
+      >
         <h2
           id="job-apply-title"
           ref={(node) => {
@@ -172,7 +193,10 @@ export function ApplicationForm({ jobSlug, jobTitle, isSample }: ApplicationForm
   }
 
   return (
-    <div className="border-border bg-card flex flex-col gap-6 rounded-2xl border p-6 md:p-8">
+    <div
+      data-clarity-mask="true"
+      className="border-border bg-card flex flex-col gap-6 rounded-2xl border p-6 md:p-8"
+    >
       <div className="flex flex-col gap-2">
         <h2 id="job-apply-title" className="font-heading text-foreground text-2xl font-semibold">
           {t('title')}
@@ -301,6 +325,7 @@ export function ApplicationForm({ jobSlug, jobTitle, isSample }: ApplicationForm
           error={errorFor('consent')}
           className="md:col-span-2"
         />
+        <PrivacyNote className="-mt-3 md:col-span-2" />
 
         {/* Spam trap: hidden from people and assistive technology. */}
         <div

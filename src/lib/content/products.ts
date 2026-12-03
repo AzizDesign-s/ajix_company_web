@@ -1,12 +1,12 @@
 import { Package, type LucideIcon } from 'lucide-react';
 import { screenshotPlaceholders } from '@/content/productMedia';
-import { products } from '@/content/products';
 import { bookingLinkFor } from '@/config/cta';
+import { samplesEnabled } from '@/config/deployment';
 import { megaMenus } from '@/config/navigation';
 import { moduleIcon } from '@/config/productModules';
 import { dynamicRoutes } from '@/config/routes';
 import type { Locale } from '@/i18n/routing';
-import { getDownload, type DownloadView } from '@/lib/content/downloads';
+import { downloadView, type DownloadView } from '@/lib/content/downloads';
 import { localize } from '@/lib/content/localize';
 import {
   demoCtaFor,
@@ -14,6 +14,8 @@ import {
   type ModuleState,
   type ProductDemoCta,
 } from '@/lib/content/productStatus';
+import { getContent, type ContentSnapshot } from '@/lib/content/source';
+import { seoView, type SeoView } from '@/lib/content/seo';
 import type { Localized, Product, ProductStatus, RichTextBlock } from '@/types/content';
 
 export interface ProductModuleView {
@@ -50,8 +52,7 @@ export interface ProductView {
   screenshots: ProductScreenshotView[];
   /** Labelled placeholder frames (temporary; 0 once real images exist). */
   screenshotPlaceholders: number;
-  seoTitle?: string;
-  seoDescription?: string;
+  seo: SeoView;
   /** INTERIM English-fallback marker until the Sprint 38 decision. */
   lang?: 'en';
 }
@@ -62,7 +63,7 @@ function text<T>(field: Localized<T>, locale: Locale): T {
   return localize(field, locale) ?? field.en;
 }
 
-function toView(product: Product, locale: Locale): ProductView {
+function toView(content: ContentSnapshot, product: Product, locale: Locale): ProductView {
   const slug = product.slug.current;
   const href = dynamicRoutes.product(slug);
   const fallback = locale === 'ar' && product.translation.ar === 'missing';
@@ -86,7 +87,7 @@ function toView(product: Product, locale: Locale): ProductView {
     status: product.status,
     demoCta: demoCtaFor(product.status, product.demoEligible),
     demoHref: bookingLinkFor({ product: slug }),
-    brochure: getDownload(product.brochure, locale),
+    brochure: downloadView(content, product.brochure, locale),
     modules: product.modules.map((module) => ({
       key: module._key,
       icon: moduleIcon(module._key),
@@ -95,25 +96,32 @@ function toView(product: Product, locale: Locale): ProductView {
       state: moduleStateFor(product.status, module.available),
     })),
     screenshots,
-    screenshotPlaceholders: screenshots.length > 0 ? 0 : (screenshotPlaceholders[slug] ?? 0),
-    seoTitle: product.seo?.title ? text(product.seo.title, locale) : undefined,
-    seoDescription: product.seo?.description ? text(product.seo.description, locale) : undefined,
+    screenshotPlaceholders:
+      screenshots.length > 0 || !samplesEnabled ? 0 : (screenshotPlaceholders[slug] ?? 0),
+    seo: seoView(product, locale),
     lang: fallback ? 'en' : undefined,
   };
 }
 
 /** All products in display order. */
-export function getAllProducts(locale: Locale): ProductView[] {
-  return [...products].sort((a, b) => a.order - b.order).map((product) => toView(product, locale));
+export async function getAllProducts(locale: Locale): Promise<ProductView[]> {
+  const content = await getContent();
+  return [...content.products]
+    .sort((a, b) => a.order - b.order)
+    .map((product) => toView(content, product, locale));
 }
 
 /** One product by slug, or undefined when it does not exist. */
-export function getProductBySlug(slug: string, locale: Locale): ProductView | undefined {
-  const product = products.find((item) => item.slug.current === slug);
-  return product ? toView(product, locale) : undefined;
+export async function getProductBySlug(
+  slug: string,
+  locale: Locale,
+): Promise<ProductView | undefined> {
+  const content = await getContent();
+  const product = content.products.find((item) => item.slug.current === slug);
+  return product ? toView(content, product, locale) : undefined;
 }
 
 /** Slugs for static generation ("compare" is a separate static route). */
-export function getProductSlugs(): string[] {
-  return products.map((product) => product.slug.current);
+export async function getProductSlugs(): Promise<string[]> {
+  return (await getContent()).products.map((product) => product.slug.current);
 }

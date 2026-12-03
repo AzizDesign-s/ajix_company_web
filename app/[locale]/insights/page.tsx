@@ -37,7 +37,7 @@ export default async function InsightsPage({ params }: InsightsPageProps) {
   const t = await getTranslations('InsightsPage');
   const n = await getTranslations('Navigation');
   const format = await getFormatter();
-  const posts = getAllInsights(locale);
+  const posts = await getAllInsights(locale);
 
   const items: InsightItem[] = posts.map((post) => ({
     slug: post.slug,
@@ -69,6 +69,7 @@ export default async function InsightsPage({ params }: InsightsPageProps) {
         breadcrumbs={[{ label: n('insights') }]}
         eyebrow={t('eyebrow')}
         title={t('title')}
+        englishOnly={posts.some((item) => Boolean(item.lang))}
         description={t('description')}
         note={hasSample ? t('sampleNote') : undefined}
       />

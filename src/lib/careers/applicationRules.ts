@@ -2,7 +2,8 @@
 // Pure code only: no secrets and no Node APIs, so the form and the API use
 // exactly the same validation.
 
-export const RESUME_MAX_BYTES = 5 * 1024 * 1024;
+// Vercel normally refuses uploads above 4.5 MB (Sprint 44).
+export const RESUME_MAX_BYTES = 4 * 1024 * 1024;
 /** Owner decision (Sprint 30), pending legal review. */
 export const RETENTION_MONTHS = 6;
 /** Bump when the consent wording changes. */

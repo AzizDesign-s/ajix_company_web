@@ -32,7 +32,7 @@ export default async function WorkPage({ params }: WorkPageProps) {
   const t = await getTranslations('WorkPage');
   const n = await getTranslations('Navigation');
   const i = await getTranslations('Industries');
-  const caseStudies = getAllCaseStudies(locale);
+  const caseStudies = await getAllCaseStudies(locale);
 
   const items: WorkItem[] = caseStudies.map((item) => ({
     slug: item.slug,
@@ -65,6 +65,7 @@ export default async function WorkPage({ params }: WorkPageProps) {
         breadcrumbs={[{ label: n('work') }]}
         eyebrow={t('eyebrow')}
         title={t('title')}
+        englishOnly={caseStudies.some((item) => Boolean(item.lang))}
         description={t('description')}
       />
 

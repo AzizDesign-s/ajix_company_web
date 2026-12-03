@@ -102,10 +102,10 @@ export async function leadEmails(record: StoredLead): Promise<QueuedEmail[]> {
     details.service === NOT_SURE_SERVICE
       ? form('serviceNotSure')
       : details.service
-        ? (getServiceBySlug(details.service, 'en')?.title ?? details.service)
+        ? ((await getServiceBySlug(details.service, 'en'))?.title ?? details.service)
         : undefined;
   const product = details.product
-    ? (getProductBySlug(details.product, 'en')?.name ?? details.product)
+    ? ((await getProductBySlug(details.product, 'en'))?.name ?? details.product)
     : undefined;
 
   const notification: EmailContent = {
@@ -141,6 +141,9 @@ export async function leadEmails(record: StoredLead): Promise<QueuedEmail[]> {
       ],
       [t('labels.website'), details.website],
       [t('labels.message'), record.message],
+      [t('labels.campaignSource'), record.source?.source],
+      [t('labels.campaignMedium'), record.source?.medium],
+      [t('labels.campaignName'), record.source?.campaign],
       [t('labels.language'), t(`languages.${record.locale}`)],
       [t('labels.received'), formatReceived(record.createdAt)],
     ],

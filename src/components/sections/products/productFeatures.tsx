@@ -7,6 +7,7 @@ import { SpotlightCard } from '@/components/shared/spotlightCard';
 import type { ProductModuleView } from '@/lib/content/products';
 import type { ModuleState } from '@/lib/content/productStatus';
 import { cn } from '@/lib/utils/cn';
+import { ContentText } from '@/components/shared/contentText';
 
 const TITLE_ID = 'product-features-title';
 
@@ -51,10 +52,10 @@ export function ProductFeatures({ modules, note }: ProductFeaturesProps) {
                     </span>
                   </div>
                   <h3 className="font-heading text-foreground text-lg font-semibold">
-                    {module.name}
+                    <ContentText>{module.name}</ContentText>
                   </h3>
                   <p className="text-foreground/70 mt-2 text-sm leading-relaxed">
-                    {module.description}
+                    <ContentText>{module.description}</ContentText>
                   </p>
                 </SpotlightCard>
               </li>

@@ -1,4 +1,5 @@
 import 'server-only';
+import { reportProblem } from '@/lib/server/monitoring/alerts';
 import { readServerEnv } from '@/lib/server/serverEnv';
 
 // Cloudflare Turnstile server verification (Sprint 36).
@@ -40,11 +41,11 @@ export async function verifyBotCheck(
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
   } catch {
-    console.error('[bot-check] verification unavailable; allowing submission');
+    reportProblem('botCheckUnavailable');
     return true;
   }
   if (!response.ok) {
-    console.error('[bot-check] verification unavailable; allowing submission');
+    reportProblem('botCheckUnavailable');
     return true;
   }
 

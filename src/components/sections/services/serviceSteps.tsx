@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import { Section } from '@/components/layout/section';
 import { Reveal } from '@/components/shared/reveal';
+import { ContentText } from '@/components/shared/contentText';
 import { SectionHeader } from '@/components/shared/sectionHeader';
 
 interface ServiceStepsProps {
@@ -25,7 +26,9 @@ export function ServiceSteps({ title, steps }: ServiceStepsProps) {
               <span className="text-eyebrow text-sm font-semibold">
                 {String(index + 1).padStart(2, '0')}
               </span>
-              <span className="text-foreground text-sm leading-relaxed">{step}</span>
+              <span className="text-foreground text-sm leading-relaxed">
+                <ContentText>{step}</ContentText>
+              </span>
             </li>
           ))}
         </ol>

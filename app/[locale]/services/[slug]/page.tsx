@@ -9,6 +9,7 @@ import { ServiceDeliverables } from '@/components/sections/services/serviceDeliv
 import { ServiceSteps } from '@/components/sections/services/serviceSteps';
 import { ContactCta } from '@/components/shared/contactCta';
 import { FaqList } from '@/components/shared/faqList';
+import { JsonLd } from '@/components/shared/jsonLd';
 import { PageHeader } from '@/components/shared/pageHeader';
 import { Reveal } from '@/components/shared/reveal';
 import { RichText } from '@/components/shared/richText';
@@ -17,8 +18,10 @@ import { Button } from '@/components/ui/button';
 import { ctaLinks, quoteLinkFor } from '@/config/cta';
 import { dynamicRoutes, staticRoutes } from '@/config/routes';
 import { resolveLocale } from '@/i18n/params';
+import { plainText } from '@/lib/content/plainText';
 import { getAllServices, getServiceBySlug, getServiceSlugs } from '@/lib/content/services';
 import { buildPageMetadata } from '@/lib/seo/metadata';
+import { faqData, serviceData } from '@/lib/seo/structuredData';
 import { rtlMirror } from '@/lib/utils/direction';
 
 type ServicePageProps = {
@@ -26,22 +29,23 @@ type ServicePageProps = {
 };
 
 // Only the confirmed services exist; any other slug is a 404.
-export const dynamicParams = false;
+export const dynamicParams = true;
 
-export function generateStaticParams() {
-  return getServiceSlugs().map((slug) => ({ slug }));
+export async function generateStaticParams() {
+  return (await getServiceSlugs()).map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: ServicePageProps): Promise<Metadata> {
   const locale = await resolveLocale(params);
   const { slug } = await params;
-  const service = getServiceBySlug(slug, locale);
+  const service = await getServiceBySlug(slug, locale);
   if (!service) return {};
   return buildPageMetadata({
     locale,
     path: dynamicRoutes.service(service.slug),
-    title: service.seoTitle ?? service.title,
-    description: service.seoDescription ?? service.summary,
+    title: service.title,
+    description: service.summary,
+    seo: service.seo,
   });
 }
 
@@ -51,16 +55,17 @@ export default async function ServicePage({ params }: ServicePageProps) {
   const locale = await resolveLocale(params);
   setRequestLocale(locale);
   const { slug } = await params;
-  const service = getServiceBySlug(slug, locale);
+  const service = await getServiceBySlug(slug, locale);
   if (!service) notFound();
 
   const t = await getTranslations('ServiceDetail');
   const n = await getTranslations('Navigation');
-  const related = getAllServices(locale).filter((item) => item.slug !== service.slug);
+  const related = (await getAllServices(locale)).filter((item) => item.slug !== service.slug);
   const quoteHref = quoteLinkFor({ service: service.slug });
 
   return (
-    <main id="main-content" lang={service.lang}>
+    <main id="main-content">
+      <JsonLd data={serviceData(service, locale)} />
       <PageHeader
         breadcrumbs={[
           { label: n('services'), href: staticRoutes.services },
@@ -68,6 +73,7 @@ export default async function ServicePage({ params }: ServicePageProps) {
         ]}
         eyebrow={t('eyebrow')}
         title={service.title}
+        englishOnly={Boolean(service.lang)}
         description={service.summary}
         icon={service.icon}
         actions={
@@ -124,6 +130,14 @@ export default async function ServicePage({ params }: ServicePageProps) {
 
       {service.faqs.length > 0 && (
         <Section labelledBy="service-faq-title">
+          <JsonLd
+            data={faqData(
+              service.faqs.map((faq) => ({
+                question: faq.question,
+                answer: plainText(faq.answer),
+              })),
+            )}
+          />
           <SectionHeader
             titleId="service-faq-title"
             title={t('faq', { service: service.title })}

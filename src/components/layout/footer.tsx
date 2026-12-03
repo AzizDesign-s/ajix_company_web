@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react';
 import { Mail } from 'lucide-react';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
+import { CookieSettingsButton } from '@/components/consent/cookieSettingsButton';
 import { BackToTop } from '@/components/layout/backToTop';
 import { FooterGrid } from '@/components/layout/footerGrid';
 import { FooterWordmark } from '@/components/layout/footerWordmark';
 import { Logo } from '@/components/shared/logo';
+import { cookieConsentEnabled } from '@/config/consent';
 import {
   companyNavigation,
   contactNavigation,
@@ -13,7 +15,7 @@ import {
 } from '@/config/navigation';
 import { siteConfig } from '@/config/site';
 import { Link } from '@/i18n/navigation';
-import { getCompanyProfile } from '@/lib/content/downloads';
+import type { DownloadView } from '@/lib/content/downloads';
 
 const linkClasses =
   'text-muted hover:text-foreground focus-visible:ring-ring inline-flex min-h-10 items-center rounded-md text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none';
@@ -28,13 +30,14 @@ function FooterColumn({ title, children }: { title: string; children: ReactNode 
 }
 
 // Corporate footer (reference grid + wordmark, company link columns).
-export function Footer() {
+export function Footer({ companyProfile }: { companyProfile?: DownloadView }) {
   const t = useTranslations('Footer');
   const n = useTranslations('Navigation');
   const m = useTranslations('MegaMenu');
   // Rendered at build time; the year updates with each deployment.
   const year = String(new Date().getFullYear());
-  const profile = getCompanyProfile(useLocale());
+  const profile = companyProfile;
+  const [emailName, emailDomain] = siteConfig.contactEmail.split('@');
 
   return (
     <footer className="border-border bg-background relative overflow-hidden border-t">
@@ -89,7 +92,11 @@ export function Footer() {
               <li>
                 <a href={`mailto:${siteConfig.contactEmail}`} className={`${linkClasses} gap-2`}>
                   <Mail size={16} aria-hidden="true" />
-                  <span dir="ltr">{siteConfig.contactEmail}</span>
+                  {/* Very small screens: the address may wrap after the @. */}
+                  <span dir="ltr" className="whitespace-nowrap max-[350px]:whitespace-normal">
+                    {emailName}@<wbr />
+                    {emailDomain}
+                  </span>
                 </a>
               </li>
               {profile && (
@@ -117,6 +124,11 @@ export function Footer() {
                     </Link>
                   </li>
                 ))}
+                {cookieConsentEnabled && (
+                  <li>
+                    <CookieSettingsButton className={linkClasses} />
+                  </li>
+                )}
               </ul>
             </nav>
           </div>

@@ -34,7 +34,7 @@ test.describe('HRMS showcase (Sprint 23)', () => {
   test('header keeps status, quote and preview-demo actions', async ({ page }) => {
     await page.goto('/en/products/hrms');
     const header = page.getByRole('main').locator('section[aria-labelledby="page-title"]');
-    await expect(header.getByText('In development')).toBeVisible();
+    await expect(header.getByText('Status: In development')).toBeVisible();
     await expect(header.getByRole('link', { name: 'Get a Quote' })).toHaveAttribute(
       'href',
       '/en/contact?product=hrms',
@@ -49,7 +49,7 @@ test.describe('HRMS showcase (Sprint 23)', () => {
     await page.goto('/ar/products/hrms');
     const features = page.getByRole('main').getByRole('region', { name: 'الميزات الرئيسية' });
     await expect(features.getByRole('heading', { level: 3 }).first()).toHaveText('سجلات الموظفين');
-    await expect(features.getByText('متاحة في النسخة التمهيدية')).toHaveCount(4);
+    await expect(features.getByText('متاحة في العرض التجريبي')).toHaveCount(4);
   });
 
   test('HRMS page has no WCAG 2.2 AA violations once revealed', async ({ page }) => {

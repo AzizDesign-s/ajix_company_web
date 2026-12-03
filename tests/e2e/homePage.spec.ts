@@ -29,7 +29,6 @@ test.describe('homepage (complete)', () => {
       'Why work with AjiX Technologies',
       'What our clients say',
       'Frequently asked questions',
-      'Frequently asked questions',
       'Have a project in mind?',
     ]);
   });

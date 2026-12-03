@@ -32,7 +32,7 @@ export default async function ServicesPage({ params }: ServicesPageProps) {
   setRequestLocale(locale);
   const t = await getTranslations('ServicesPage');
   const n = await getTranslations('Navigation');
-  const services = getAllServices(locale);
+  const services = await getAllServices(locale);
 
   return (
     <main id="main-content">
@@ -41,6 +41,7 @@ export default async function ServicesPage({ params }: ServicesPageProps) {
         eyebrow={t('eyebrow')}
         title={t('title')}
         description={t('description')}
+        englishOnly={services.some((item) => Boolean(item.lang))}
       />
 
       <Section labelledBy="services-list-title" className="pt-0">

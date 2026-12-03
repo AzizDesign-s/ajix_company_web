@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { Reveal } from '@/components/shared/reveal';
 import { cn } from '@/lib/utils/cn';
+import { ContentText } from '@/components/shared/contentText';
 
 export interface FaqEntry {
   id: string;
@@ -27,7 +28,9 @@ export function FaqList({ items, className }: FaqListProps) {
           style={{ '--i': index } as CSSProperties}
         >
           <summary className="focus-visible:ring-ring flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-2xl px-6 py-4 text-start font-medium focus-visible:ring-2 focus-visible:outline-none [&::-webkit-details-marker]:hidden">
-            <span className="text-foreground">{item.question}</span>
+            <span className="text-foreground">
+              <ContentText>{item.question}</ContentText>
+            </span>
             <ChevronDown
               size={18}
               aria-hidden="true"

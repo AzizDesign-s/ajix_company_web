@@ -31,7 +31,7 @@ export default async function IndustriesPage({ params }: IndustriesPageProps) {
   setRequestLocale(locale);
   const t = await getTranslations('IndustriesPage');
   const n = await getTranslations('Navigation');
-  const industries = getAllIndustries(locale);
+  const industries = await getAllIndustries(locale);
 
   return (
     <main id="main-content">
@@ -39,6 +39,7 @@ export default async function IndustriesPage({ params }: IndustriesPageProps) {
         breadcrumbs={[{ label: n('industries') }]}
         eyebrow={t('eyebrow')}
         title={t('title')}
+        englishOnly={industries.some((item) => Boolean(item.lang))}
         description={t('description')}
       />
 

@@ -6,12 +6,13 @@ const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const SERVICES = [
   ['Custom Software Development', 'custom-software-development'],
   ['Custom Website Solutions', 'custom-website-solutions'],
+  ['UI/UX & Product Design', 'ui-ux-product-design'],
   ['Digital Marketing', 'digital-marketing'],
   ['Corporate Graphic Design', 'corporate-graphic-design'],
 ] as const;
 
 test.describe('services listing', () => {
-  test('lists the four services with links to their pages', async ({ page }) => {
+  test('lists the five services with links to their pages', async ({ page }) => {
     const response = await page.goto('/en/services');
     expect(response?.status()).toBe(200);
     await expect(page).toHaveTitle('Services | AjiX Technologies');
@@ -51,7 +52,7 @@ test.describe('service detail template', () => {
       const header = main.locator('section[aria-labelledby="page-title"]');
       await expect(header.getByRole('link', { name: 'Get a Quote' })).toHaveAttribute(
         'href',
-        '/en/contact',
+        `/en/contact?service=${slug}`,
       );
       await expect(header.getByRole('link', { name: 'Book Appointment' })).toHaveAttribute(
         'href',
@@ -59,7 +60,7 @@ test.describe('service detail template', () => {
       );
 
       const related = main.getByRole('region', { name: 'Other services' });
-      await expect(related.getByRole('heading', { level: 3 })).toHaveCount(3);
+      await expect(related.getByRole('heading', { level: 3 })).toHaveCount(4);
       await expect(related.locator(`a[href="/en/services/${slug}"]`)).toHaveCount(0);
     });
   }

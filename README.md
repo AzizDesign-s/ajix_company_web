@@ -8,7 +8,7 @@ Visual identity is preserved from the reference design repository https://github
 Next.js 16 (App Router) · React 19 · TypeScript (strict) · Tailwind CSS v4 · next-intl · Playwright + axe · ESLint 9 · Prettier · husky + lint-staged. Later sprints add Framer Motion, Lucide, Zod, Sanity, Resend and Calendly (see docs/DEPENDENCIES.md).
 
 ## Requirements
-Windows + PowerShell, Node 20.9+ (22 LTS used), npm 10+, Git.
+Windows + PowerShell, Node 22 LTS, npm 10+, Git.
 
 ## Setup
 Working directory: E:\Portfolio-Project\ajix-company-web
@@ -41,7 +41,7 @@ See docs/CONVENTIONS.md. Public pages live in app/[locale]; locale routing is in
 Only .env.example (placeholders) is committed. .env.local is private and gitignored. Never paste secret values into chat, issues or commits.
 
 ## Preview
-Local production preview only: npm run build, then npm run start. No hosted preview yet.
+Local preview with samples: npm run build, then npm run start. As visitors will see it after launch: npm run launch:preview, then npm run launch:check in a second window. Online versions and launch: docs/LAUNCH.md.
 
 ## Workflow
 Delivery follows docs/MANUAL_WORKFLOW.md: one approved sprint at a time; code is supplied in chat and applied, run and committed by the project owner. Status lives in docs/PROGRESS.md.

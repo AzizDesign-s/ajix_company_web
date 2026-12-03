@@ -1,6 +1,7 @@
 import 'server-only';
 import { createHmac } from 'node:crypto';
 import { getSupabaseConfig, type SupabaseConfig } from '@/lib/server/integrations';
+import { reportProblem } from '@/lib/server/monitoring/alerts';
 import { readServerEnv } from '@/lib/server/serverEnv';
 import { callRpc } from '@/lib/server/supabase/rest';
 
@@ -61,7 +62,7 @@ export async function isRateLimited(scope: RateLimitScope, client: string): Prom
         p_max: MAX_REQUESTS,
       });
     } catch {
-      console.error('[rate-limit] shared limiter unavailable; using memory');
+      reportProblem('rateLimitUnavailable');
     }
   }
   return memoryLimited(key);

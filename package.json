@@ -3,11 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "engines": {
-    "node": ">=20.9.0"
+    "node": "22.x"
   },
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node -e \"require('node:fs').rmSync('.next/cache/fetch-cache', { recursive: true, force: true })\"",
     "build": "next build",
+    "build:test": "node scripts/buildForTests.mjs",
     "start": "next start",
     "lint": "eslint .",
     "format": "prettier --write .",
@@ -16,7 +18,22 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:integration": "playwright test --project=integration",
-    "verify": "npm run typecheck && npm run lint && npm run format:check && npm run build && npm run test:e2e",
+    "cms:import:check": "node --env-file=.env.local --experimental-strip-types scripts/importToSanity.mjs",
+    "cms:import": "node --env-file=.env.local --experimental-strip-types scripts/importToSanity.mjs --write",
+    "cms:legal:check": "node --env-file=.env.local --experimental-strip-types scripts/importLegalPages.mjs",
+    "cms:legal": "node --env-file=.env.local --experimental-strip-types scripts/importLegalPages.mjs --write",
+    "content:check": "node --env-file=.env.local --experimental-strip-types scripts/checkLaunchContent.mjs",
+    "cms:refresh": "node --env-file=.env.local scripts/refreshContent.mjs",
+    "review:arabic": "node --env-file=.env.local scripts/createArabicReview.mjs",
+    "share:images": "node scripts/createShareImages.mjs",
+    "backup:data": "node --env-file=.env.local scripts/backupData.mjs",
+    "backup:check": "node --env-file=.env.local scripts/restoreData.mjs check",
+    "backup:restore:check": "node --env-file=.env.local scripts/restoreData.mjs compare",
+    "backup:restore": "node --env-file=.env.local scripts/restoreData.mjs write",
+    "alerts:test": "node --env-file=.env.local scripts/sendTestAlert.mjs",
+    "launch:preview": "node scripts/launchPreview.mjs",
+    "launch:check": "node --experimental-strip-types scripts/checkSite.mjs",
+    "verify": "npm run typecheck && npm run lint && npm run format:check && npm run build:test && npm run test:e2e",
     "prepare": "husky"
   },
   "browserslist": [

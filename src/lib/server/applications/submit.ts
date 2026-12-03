@@ -19,8 +19,10 @@ import {
   type StoredApplication,
 } from '@/lib/server/applications/store';
 import { applicationEmails } from '@/lib/server/email/templates';
+import { reportProblem } from '@/lib/server/monitoring/alerts';
 import { deliverPending, queueEmails } from '@/lib/server/outbox/outbox';
 import { verifyBotCheck } from '@/lib/server/security/botCheck';
+import { clientAddress, isSameOrigin, readForm } from '@/lib/server/security/requestGuards';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_BODY_BYTES = RESUME_MAX_BYTES + 64 * 1024;
@@ -33,22 +35,6 @@ export interface SubmitResult {
 
 function fail(status: number, error: ApplicationErrorCode, fields?: FieldErrors): SubmitResult {
   return { status, body: fields ? { ok: false, error, fields } : { ok: false, error } };
-}
-
-function clientAddress(request: Request): string {
-  const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
-  return forwarded || request.headers.get('x-real-ip') || 'local';
-}
-
-// Browsers always send Origin on cross-site POSTs; reject other origins.
-function isSameOrigin(request: Request): boolean {
-  const origin = request.headers.get('origin');
-  if (!origin) return true;
-  try {
-    return new URL(origin).host === request.headers.get('host');
-  } catch {
-    return false;
-  }
 }
 
 function hasPdfSignature(bytes: Uint8Array): boolean {
@@ -67,12 +53,9 @@ export async function submitApplication(request: Request): Promise<SubmitResult>
   const address = clientAddress(request);
   if (await isRateLimited('application', address)) return fail(429, 'rateLimited');
 
-  let form: FormData;
-  try {
-    form = await request.formData();
-  } catch {
-    return fail(400, 'invalid');
-  }
+  const form = await readForm(request, MAX_BODY_BYTES);
+  if (form === 'tooLarge') return fail(413, 'tooLarge');
+  if (form === 'invalid') return fail(400, 'invalid');
   const value = (name: string) => {
     const entry = form.get(name);
     return typeof entry === 'string' ? entry.trim() : '';
@@ -88,7 +71,7 @@ export async function submitApplication(request: Request): Promise<SubmitResult>
     return fail(403, 'botCheck');
   }
 
-  const job = getJobBySlug(value('jobSlug'), 'en');
+  const job = await getJobBySlug(value('jobSlug'), 'en');
   if (!job) return fail(400, 'invalid');
   if (!job.isOpen) return fail(409, 'closed');
 
@@ -113,7 +96,7 @@ export async function submitApplication(request: Request): Promise<SubmitResult>
     reference,
     test: job.isSample,
     jobSlug: job.slug,
-    jobTitle: getJobBySlug(job.slug, locale)?.title ?? job.title,
+    jobTitle: (await getJobBySlug(job.slug, locale))?.title ?? job.title,
     locale,
     status: 'received',
     createdAt: now.toISOString(),
@@ -140,7 +123,7 @@ export async function submitApplication(request: Request): Promise<SubmitResult>
   try {
     await getApplicationStore().save(record, bytes);
   } catch {
-    console.error('[careers] application storage failed');
+    reportProblem('applicationNotSaved');
     return fail(500, 'server');
   }
 
@@ -148,7 +131,7 @@ export async function submitApplication(request: Request): Promise<SubmitResult>
   try {
     await queueEmails('application', id, await applicationEmails(record));
   } catch {
-    console.error('[careers] email queue failed');
+    reportProblem('emailsNotQueued');
   }
 
   // 3) Send after the response; failures stay pending for the retry endpoint.
@@ -156,7 +139,7 @@ export async function submitApplication(request: Request): Promise<SubmitResult>
     try {
       await deliverPending({ recordId: id });
     } catch {
-      console.error('[outbox] delivery failed');
+      reportProblem('outboxFailed');
     }
   });
 

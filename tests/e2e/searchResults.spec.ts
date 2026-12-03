@@ -53,7 +53,9 @@ test.describe('site search results (Sprint 32)', () => {
 
     await page.goto('/ar/search?q=%D8%A7%D8%AF%D8%A7%D8%B1%D8%A9'); // ادارة
     await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(withHamza);
-    await expect(page.locator('a[href="/ar/products/crm"]').first()).toBeVisible();
+    await expect(
+      page.getByRole('main').locator('a[href="/ar/products/crm"]').first(),
+    ).toBeVisible();
   });
 
   test('dialog quick links navigate and close the dialog', async ({ page, isMobile }) => {

@@ -43,7 +43,7 @@ test.describe('CRM showcase (Sprint 22)', () => {
     await expect(features.getByRole('heading', { level: 3 }).first()).toHaveText(
       'العملاء المحتملون وجهات الاتصال',
     );
-    await expect(features.getByText('متاحة في النسخة التمهيدية')).toHaveCount(4);
+    await expect(features.getByText('متاحة في العرض التجريبي')).toHaveCount(4);
   });
 
   test('CRM page has no WCAG 2.2 AA violations once revealed', async ({ page }) => {

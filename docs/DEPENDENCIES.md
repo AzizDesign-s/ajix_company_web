@@ -33,7 +33,9 @@ Fonts (next/font/google, self-hosted at build): Amiri (latin + arabic), Public S
 - 33–34: zod, resend; private data store (provider approval required).
 - 36: bot protection and persistent rate limiting (provider approval required).
 - 37: @sanity/client, @sanity/image-url, @portabletext/react, groq, @sanity/webhook; standalone studio/ package and a new company Sanity project.
-- 41: analytics packages depending on the hosting decision.
+- 41: no packages added. Google Analytics, Microsoft Clarity and Meta Pixel load from their own servers after consent (src/lib/analytics/runtime.ts). Hosting monitoring waits for the hosting decision.
+- 43: no packages added. Error alerts use the existing Resend account; backups use Node.js encryption (AES-256-GCM, scrypt). Sentry was not chosen.
+- 44: no packages added. Node.js fixed to version 22 for local use and Vercel.
 
 ## Not carried over from the reference
 react-icons (Lucide plus inline brand SVGs, decided in Sprint 11), three, @react-three/fiber, @react-three/drei, three-globe.
@@ -41,5 +43,6 @@ react-icons (Lucide plus inline brand SVGs, decided in Sprint 11), three, @react
 ## Security review
 - Sprint 04: npm audit reviewed by the user (output not shared in chat).
 - Only .env.example is tracked; .env and .env*.local verified not served (tests/e2e/quality.spec.ts).
-- X-Powered-By disabled. CSP and security headers scheduled for Sprint 43.
+- X-Powered-By disabled. Security headers: src/config/securityHeaders.ts (Sprint 43). A new external service must be added there.
+- Sprint 43: npm audit --omit=dev to be run by the user; output pending.
 - Never run npm audit fix --force; review each advisory and upgrade deliberately.

@@ -1,5 +1,6 @@
 {
   "Common": {
+    "englishOnly": "Some content on this page is currently available in English only.",
     "homeLabel": "AjiX Technologies home",
     "skipToContent": "Skip to main content",
     "close": "Close"
@@ -415,7 +416,7 @@
   },
   "ApplicationForm": {
     "title": "Apply for this role",
-    "intro": "Fields marked * are required. Your resume must be a PDF of 5 MB or less.",
+    "intro": "Fields marked * are required. Your resume must be a PDF of 4 MB or less.",
     "testTitle": "Test application",
     "testText": "This is a sample vacancy. Applications sent here are tests and are stored only on this computer.",
     "fullName": "Full name",
@@ -446,7 +447,7 @@
     "coverNote": "Cover note",
     "coverNoteHint": "A few lines about you and why this role interests you (up to 2,000 characters).",
     "resume": "Resume (PDF)",
-    "resumeHint": "PDF only, 5 MB maximum.",
+    "resumeHint": "PDF only, 4 MB maximum.",
     "consent": "I agree that AjiX Technologies may store and use my details and resume to assess my application. They are deleted after 6 months.",
     "submit": "Submit application",
     "submitting": "Submitting…",
@@ -458,14 +459,14 @@
       "invalid": "This value is not valid.",
       "tooLong": "This is too long.",
       "fileType": "Upload a PDF file.",
-      "fileSize": "The file must be 5 MB or smaller.",
+      "fileSize": "The file must be 4 MB or smaller.",
       "consent": "Please confirm to continue."
     },
     "formErrors": {
       "invalid": "Please check the highlighted fields.",
       "closed": "This position has closed and no longer accepts applications.",
       "rateLimited": "Too many attempts. Please wait a few minutes and try again.",
-      "tooLarge": "The upload is too large. Your resume must be 5 MB or smaller.",
+      "tooLarge": "The upload is too large. Your resume must be 4 MB or smaller.",
       "forbidden": "The application could not be sent. Please reload the page and try again.",
       "server": "We couldn't save your application. Please try again; your details are still in the form.",
       "network": "No connection. Please check your internet and try again.",
@@ -588,7 +589,7 @@
     "website": "Company website",
     "message": "Message",
     "messageHint": "Tell us about your goals, scope or questions (at least 10 characters).",
-    "consent": "I agree that AjiX Technologies may store and use my details to respond to this enquiry.",
+    "consent": "I agree that AjiX Technologies may store and use my details to respond to this enquiry. The website deletes them after 12 months.",
     "submit": "Send enquiry",
     "submitting": "Sending…",
     "errors": {
@@ -664,7 +665,10 @@
       "location": "Location",
       "noticePeriod": "Notice period",
       "coverNote": "Cover note",
-      "resume": "Resume"
+      "resume": "Resume",
+      "campaignSource": "Campaign source",
+      "campaignMedium": "Campaign medium",
+      "campaignName": "Campaign name"
     }
   },
   "BookingPage": {
@@ -919,5 +923,43 @@
     "title": "Page not found",
     "description": "The page you are looking for does not exist or has moved.",
     "home": "Go to the homepage"
+  },
+  "ErrorPage": {
+    "title": "Something went wrong",
+    "description": "This page could not be shown. Please try again. If the problem continues, write to us.",
+    "retry": "Try again",
+    "home": "Go to the homepage",
+    "previewTitle": "Error page preview",
+    "previewText": "Internal preview. The button breaks this page on purpose.",
+    "previewButton": "Show the error page"
+  },
+  "Legal": {
+    "draftTitle": "Draft, awaiting legal review",
+    "draftText": "This text describes how the website works today. A lawyer has not reviewed it yet, and it may change.",
+    "effectiveFrom": "Effective from {date}",
+    "descriptions": {
+      "privacyPolicy": "How AjiX Technologies collects, uses, stores and deletes personal data from this website.",
+      "termsAndConditions": "The terms that apply when you use the AjiX Technologies website."
+    },
+    "privacyNote": "How we handle your data: <link>Privacy Policy</link> (opens in a new tab)"
+  },
+  "Consent": {
+    "title": "Your privacy choices",
+    "text": "With your permission, we use cookies to see how the website is used and to measure our advertising. Necessary storage, such as your language and theme, is always on.",
+    "policyLink": "Privacy Policy",
+    "acceptAll": "Accept all",
+    "rejectAll": "Reject all",
+    "choose": "Choose",
+    "save": "Save choices",
+    "settings": "Cookie settings",
+    "settingsText": "Optional cookies stay off until you turn them on. You can change your choice at any time with the link at the bottom of every page.",
+    "necessaryTitle": "Necessary (always on)",
+    "necessaryText": "Language, theme, form security and this choice.",
+    "analyticsTitle": "Analytics",
+    "analyticsText": "Google Analytics and Microsoft Clarity show us which pages are useful and where visitors get stuck. Clarity can replay a visit, with our forms hidden. If you send an enquiry, we also save which campaign link brought you here.",
+    "advertisingTitle": "Advertising",
+    "advertisingText": "Meta Pixel helps us measure which adverts lead to enquiries.",
+    "previewTitle": "Cookie banner preview",
+    "previewText": "Internal preview with invented tool IDs. It sends nothing. The banner appears on the website only after analytics or advertising tools are switched on."
   }
 }

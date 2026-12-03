@@ -48,8 +48,8 @@ export default async function ContactPage({ params, searchParams }: ContactPageP
   const n = await getTranslations('Navigation');
   const query = await searchParams;
 
-  const services = getAllServices(locale);
-  const products = getAllProducts(locale);
+  const services = await getAllServices(locale);
+  const products = await getAllProducts(locale);
   const serviceParam = first(query.service);
   const productParam = first(query.product);
   const intentParam = first(query.intent);
@@ -140,14 +140,16 @@ export default async function ContactPage({ params, searchParams }: ContactPageP
             </h2>
             <dl className="flex flex-col gap-5 text-sm">
               {details.map(({ key, Icon, label, value }) => (
-                <div key={key} className="flex items-start gap-3">
-                  <Icon size={18} aria-hidden="true" className="text-eyebrow mt-0.5 shrink-0" />
-                  <div>
-                    <dt className="text-muted text-xs font-semibold tracking-widest uppercase">
-                      {label}
-                    </dt>
-                    <dd className="text-foreground mt-1">{value}</dd>
-                  </div>
+                <div key={key} className="relative ps-7.5">
+                  <dt className="text-muted text-xs font-semibold tracking-widest uppercase">
+                    <Icon
+                      size={18}
+                      aria-hidden="true"
+                      className="text-eyebrow absolute start-0 top-0.5"
+                    />
+                    {label}
+                  </dt>
+                  <dd className="text-foreground mt-1">{value}</dd>
                 </div>
               ))}
             </dl>

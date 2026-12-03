@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
-// playwright.config.ts sets NEXT_PUBLIC_BOOKING_URL to this test link; every
+// scripts/buildForTests.mjs builds the site with this test link; every
 // request to calendly.com is stubbed, so tests never reach the real service.
 const TEST_LINK = 'https://calendly.com/ajix-test/30min';
 

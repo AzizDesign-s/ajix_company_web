@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: DesignSystemPageProps): Promi
   const t = await getTranslations({ locale, namespace: 'DesignSystem' });
   return {
     title: t('metaTitle'),
-    // Internal component preview: never indexed, removed at launch.
+    // Internal component preview: never indexed, hidden on the live site.
     robots: { index: false, follow: false },
   };
 }
@@ -52,8 +52,7 @@ const SWATCHES = [
 ] as const;
 
 // Internal design-system / component preview (moved from the homepage in
-// Sprint 13). Not linked anywhere; delete with app/[locale]/_preview in
-// Sprint 44.
+// Sprint 13). Not linked anywhere and hidden on the live site (layout.tsx).
 export default async function DesignSystemPage({ params }: DesignSystemPageProps) {
   const locale = await resolveLocale(params);
   setRequestLocale(locale);

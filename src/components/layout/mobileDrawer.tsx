@@ -79,7 +79,7 @@ export function MobileDrawer({ id, open, onClose }: MobileDrawerProps) {
   const linkClasses = (active: boolean) =>
     cn(
       'border-border focus-visible:ring-ring flex min-h-12 items-center rounded-md border-b text-lg font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none',
-      active ? 'text-primary' : 'text-foreground hover:text-primary',
+      active ? 'text-eyebrow' : 'text-foreground hover:text-eyebrow',
     );
 
   return (

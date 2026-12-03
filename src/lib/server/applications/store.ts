@@ -4,6 +4,7 @@ import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/p
 import path from 'node:path';
 import { RETENTION_MONTHS } from '@/lib/careers/applicationRules';
 import { getSupabaseConfig, type SupabaseConfig } from '@/lib/server/integrations';
+import { reportProblem } from '@/lib/server/monitoring/alerts';
 import {
   deleteRows,
   insertRow,
@@ -175,7 +176,7 @@ function supabaseApplicationStore(config: SupabaseConfig): ApplicationStore {
       try {
         await purgeExpiredRemote(config);
       } catch {
-        console.error('[careers] retention purge failed');
+        reportProblem('retentionFailed');
       }
 
       const objectPath = `applications/${record.id}/${record.resume.objectKey}`;
@@ -194,6 +195,12 @@ function supabaseApplicationStore(config: SupabaseConfig): ApplicationStore {
       return outcome;
     },
   };
+}
+
+/** Deletes applications past their retention date (also from /api/internal/outbox). */
+export async function purgeExpiredApplications(): Promise<void> {
+  const config = getSupabaseConfig();
+  await (config ? purgeExpiredRemote(config) : purgeExpiredLocal(new Date()));
 }
 
 /** Supabase when configured, otherwise the local store. */

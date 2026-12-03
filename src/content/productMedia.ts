@@ -1,5 +1,5 @@
 // TEMPORARY, local only (owner requests, Sprints 22–28). Everything here
-// must be empty before launch (Sprint 44).
+// is hidden on the live site (src/config/deployment.ts).
 
 // Number of clearly labelled "Screenshot coming soon" frames per product
 // while real screenshots are prepared (never imagery posing as the product).

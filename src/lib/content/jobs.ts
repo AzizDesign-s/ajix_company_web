@@ -1,8 +1,9 @@
 import { sampleJobs } from '@/content/careersPlaceholders';
-import { jobs } from '@/content/jobs';
 import { dynamicRoutes } from '@/config/routes';
 import type { Locale } from '@/i18n/routing';
 import { localize } from '@/lib/content/localize';
+import { getContent, type ContentSnapshot } from '@/lib/content/source';
+import { seoView, type SeoView } from '@/lib/content/seo';
 import type { EmploymentType, Job, JobDepartment, Localized, RichTextBlock } from '@/types/content';
 
 export interface JobView {
@@ -19,8 +20,10 @@ export interface JobView {
   employmentType: EmploymentType;
   /** Open status and not past its closing date. */
   isOpen: boolean;
-  /** Labelled sample vacancy (never indexed, never accepts applications). */
+  /** Labelled sample vacancy (never indexed). */
   isSample: boolean;
+  seo: SeoView;
+  lang?: 'en';
   closesAt?: string;
   publishedAt: string;
 }
@@ -57,30 +60,32 @@ function toView(job: Job, locale: Locale): JobView {
     employmentType: job.employmentType,
     isOpen: isJobOpen(job),
     isSample: sampleJobs.includes(job._id),
-    closesAt: job.closesAt,
+    seo: seoView(job, locale),
+    lang: locale === 'ar' && job.translation.ar === 'missing' ? 'en' : undefined,
+    closesAt: job.closesAt ?? undefined,
     publishedAt: job.publishedAt,
   };
 }
 
 // Newest first.
-function sorted(): Job[] {
-  return [...jobs].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+function sorted(content: ContentSnapshot): Job[] {
+  return [...content.jobs].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
 }
 
 /** Open jobs only (closed and expired jobs never appear in listings). */
-export function getOpenJobs(locale: Locale): JobView[] {
-  return sorted()
+export async function getOpenJobs(locale: Locale): Promise<JobView[]> {
+  return sorted(await getContent())
     .filter((job) => isJobOpen(job))
     .map((job) => toView(job, locale));
 }
 
 /** One job by slug, open or closed (closed pages stay reachable, noindex). */
-export function getJobBySlug(slug: string, locale: Locale): JobView | undefined {
-  const job = jobs.find((entry) => entry.slug.current === slug);
+export async function getJobBySlug(slug: string, locale: Locale): Promise<JobView | undefined> {
+  const job = (await getContent()).jobs.find((entry) => entry.slug.current === slug);
   return job ? toView(job, locale) : undefined;
 }
 
 /** Every job slug, for static generation. */
-export function getJobSlugs(): string[] {
-  return jobs.map((job) => job.slug.current);
+export async function getJobSlugs(): Promise<string[]> {
+  return (await getContent()).jobs.map((job) => job.slug.current);
 }

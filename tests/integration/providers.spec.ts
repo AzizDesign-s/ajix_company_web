@@ -1,4 +1,9 @@
+import { execFile } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { promisify } from 'node:util';
 import { expect, test, type APIRequestContext } from '@playwright/test';
 
 // Integration tests (Sprint 36): the real server code against the local
@@ -15,9 +20,15 @@ interface LogEntry {
 
 interface MockState {
   tables: Record<string, Record<string, unknown>[]>;
-  objects: { path: string; size: number; contentType: string }[];
+  objects: { path: string; size: number; contentType: string; sha256: string }[];
   rateLimitKeys: string[];
-  deliveries: { idempotencyKey: string; to: string; replyTo?: string; subject: string }[];
+  deliveries: {
+    idempotencyKey: string;
+    to: string;
+    replyTo?: string;
+    subject: string;
+    text: string;
+  }[];
   log: LogEntry[];
 }
 
@@ -43,6 +54,19 @@ function lead(overrides: Record<string, string> = {}): Record<string, string> {
 const leadId = (key: string) =>
   createHash('sha256').update(`lead:${key}`).digest('hex').slice(0, 32);
 const applicationId = (key: string) => createHash('sha256').update(key).digest('hex').slice(0, 32);
+
+// Runs a project script like npm does, against the mock.
+async function runScript(args: string[], env: Record<string, string>) {
+  try {
+    const { stdout } = await promisify(execFile)(process.execPath, args, {
+      env: { ...process.env, ...env },
+    });
+    return { ok: true, output: stdout };
+  } catch (error) {
+    const failed = error as { stdout?: string; stderr?: string };
+    return { ok: false, output: (failed.stdout ?? '') + (failed.stderr ?? '') };
+  }
+}
 
 const firstSeq = (log: LogEntry[], method: string, prefix: string) =>
   log.find((entry) => entry.method === method && entry.path.startsWith(prefix))?.seq;
@@ -83,6 +107,30 @@ test.describe('provider integration (Sprint 36)', () => {
     );
     expect(notification?.to).toBe('team@example.com');
     expect(notification?.replyTo).toBe('tester@example.com');
+  });
+
+  test('campaign tags are cleaned, stored and shown to the team only', async ({ request }) => {
+    const body = lead({
+      utmSource: 'linkedin',
+      utmMedium: 'person@example.com',
+      utmCampaign: 'spring-launch',
+    });
+    expect((await request.post('/api/contact', { multipart: body })).status()).toBe(200);
+
+    await expect.poll(async () => (await mockState(request)).tables.email_outbox?.length).toBe(2);
+    const state = await mockState(request);
+    expect(state.tables.leads?.[0]?.source).toEqual({
+      source: 'linkedin',
+      campaign: 'spring-launch',
+    });
+
+    const emailText = (kind: string) => {
+      const row = state.tables.email_outbox?.find((entry) => entry.kind === kind);
+      return (row?.message as { text: string } | undefined)?.text ?? '';
+    };
+    expect(emailText('leadNotification')).toContain('Campaign name: spring-launch');
+    expect(emailText('leadNotification')).not.toContain('Campaign medium');
+    expect(emailText('leadAcknowledgement')).not.toContain('spring-launch');
   });
 
   test('retrying the same enquiry stores one row and sends each email once', async ({
@@ -168,6 +216,11 @@ test.describe('provider integration (Sprint 36)', () => {
     });
     expect(response.status()).toBe(200);
     expect((await mockState(request)).tables.leads).toHaveLength(1);
+
+    // The team is told about the outage (Sprint 43).
+    await expect
+      .poll(async () => (await mockState(request)).deliveries.map((delivery) => delivery.subject))
+      .toContain('[AjiX website] The security check on the forms is not available');
   });
 
   test('the shared rate limit blocks the 11th request and stores only hashed keys', async ({
@@ -215,5 +268,180 @@ test.describe('provider integration (Sprint 36)', () => {
     const state = await mockState(request);
     expect(state.tables.email_outbox?.map((row) => row.status)).toEqual(['sent', 'sent']);
     expect(state.deliveries).toHaveLength(2);
+  });
+
+  test('the maintenance run deletes enquiries after 12 months', async ({ request }) => {
+    const headers = { apikey: 'sb_secret_integration_test' };
+    const monthsAgo = (months: number) => {
+      const date = new Date();
+      date.setUTCMonth(date.getUTCMonth() - months);
+      return date.toISOString();
+    };
+    for (const [id, months] of [
+      ['oldlead', 13],
+      ['recentlead', 11],
+    ] as const) {
+      await request.post(`${MOCK}/rest/v1/leads`, {
+        headers,
+        data: { id, created_at: monthsAgo(months) },
+      });
+      await request.post(`${MOCK}/rest/v1/email_outbox`, {
+        headers,
+        data: { id: `${id}.leadNotification`, record_id: id, status: 'sent', attempts: 1 },
+      });
+    }
+
+    const run = await request.post('/api/internal/outbox', {
+      headers: { 'x-outbox-secret': 'integration-test-only' },
+    });
+    expect(await run.json()).toMatchObject({ ok: true, retention: 'ok' });
+
+    const state = await mockState(request);
+    expect(state.tables.leads?.map((row) => row.id)).toEqual(['recentlead']);
+    expect(state.tables.email_outbox?.map((row) => row.record_id)).toEqual(['recentlead']);
+  });
+});
+
+test.describe('error alerts (Sprint 43)', () => {
+  test.beforeEach(async ({ request }) => {
+    await request.post(MOCK + '/__reset');
+  });
+
+  test('a failing page sends one alert without private details', async ({ request }) => {
+    await request.get('/en/design-system/error-page?server=1');
+    await request.get('/en/design-system/error-page?server=1');
+    await expect
+      .poll(async () => (await mockState(request)).deliveries.map((delivery) => delivery.subject))
+      .toEqual(['[AjiX website] A page failed to load']);
+
+    const [alert] = (await mockState(request)).deliveries;
+    expect(alert?.to).toBe('team@example.com');
+    expect(alert?.text).toContain('design-system/error-page');
+    expect(alert?.text).not.toContain('person@example.com');
+    expect(alert?.text).not.toContain('server=1');
+  });
+
+  test('a test alert needs the secret', async ({ request }) => {
+    expect((await request.post('/api/internal/test-alert')).status()).toBe(401);
+    const response = await request.post('/api/internal/test-alert', {
+      headers: { 'x-outbox-secret': 'integration-test-only' },
+    });
+    expect(await response.json()).toEqual({ ok: true, result: 'sent' });
+    expect((await mockState(request)).deliveries.map((delivery) => delivery.subject)).toEqual([
+      '[AjiX website] Test alert',
+    ]);
+  });
+});
+
+test.describe('backup and restore (Sprint 43)', () => {
+  const OLD_BACKUP = 'ajix-data-2020-01-01T00-00-00Z.backup';
+  let folder = '';
+
+  test.beforeEach(async ({ request }) => {
+    await request.post(MOCK + '/__reset');
+    folder = await mkdtemp(path.join(tmpdir(), 'ajix-backup-'));
+  });
+
+  test.afterEach(async () => {
+    await rm(folder, { recursive: true, force: true });
+  });
+
+  test('enquiries and resumes are encrypted and restored exactly', async ({ request }) => {
+    test.setTimeout(120_000);
+    const env = {
+      SUPABASE_URL: MOCK,
+      SUPABASE_SECRET_KEY: 'sb_secret_integration_test',
+      SUPABASE_RESUME_BUCKET: 'resumes',
+      RESTORE_SUPABASE_URL: MOCK,
+      RESTORE_SUPABASE_SECRET_KEY: 'sb_secret_integration_test',
+      BACKUP_FOLDER: folder,
+      BACKUP_PASSWORD: 'synthetic-test-password-only',
+      BACKUP_FILE: '',
+    };
+
+    // Synthetic records through the real website.
+    expect((await request.post('/api/contact', { multipart: lead() })).status()).toBe(200);
+    const application = await request.post('/api/careers/applications', {
+      multipart: {
+        idempotencyKey: randomUUID(),
+        jobSlug: 'sample-ui-ux-designer',
+        locale: 'en',
+        fullName: 'Integration Applicant',
+        email: 'applicant@example.com',
+        experience: 'threeToFive',
+        location: 'Dubai, UAE',
+        noticePeriod: 'oneMonth',
+        consent: 'yes',
+        website: '',
+        'cf-turnstile-response': 'pass-application',
+        resume: { name: 'resume.pdf', mimeType: 'application/pdf', buffer: PDF },
+      },
+    });
+    expect(application.status()).toBe(200);
+    await expect.poll(async () => (await mockState(request)).deliveries.length).toBe(4);
+    const before = await mockState(request);
+
+    // An enquiry past its deletion date must not enter the backup.
+    const expired = new Date();
+    expired.setUTCMonth(expired.getUTCMonth() - 13);
+    await request.post(MOCK + '/rest/v1/leads', {
+      headers: { apikey: env.SUPABASE_SECRET_KEY },
+      data: { id: 'expiredlead', created_at: expired.toISOString() },
+    });
+    await writeFile(path.join(folder, OLD_BACKUP), 'old');
+    await writeFile(path.join(folder, 'notes.txt'), 'not a backup');
+
+    const backup = await runScript(['scripts/backupData.mjs'], env);
+    expect(backup.output).toContain('Enquiries: 1');
+    expect(backup.output).toContain('Job applications: 1');
+    expect(backup.output).toContain('Resumes: 1');
+    expect(backup.output).not.toContain('example.com');
+    expect(backup.ok).toBe(true);
+
+    // The old backup is deleted; other files stay.
+    const names = await readdir(folder);
+    expect(names).toHaveLength(2);
+    expect(names).toContain('notes.txt');
+    expect(names).not.toContain(OLD_BACKUP);
+    const file = path.join(folder, names.find((name) => name.endsWith('.backup')) ?? '');
+    const raw = await readFile(file, 'latin1');
+    expect(raw).not.toContain('Integration Tester');
+    expect(raw).not.toContain('%PDF');
+
+    // Everything is lost.
+    await request.post(MOCK + '/__reset');
+    const restoreArgs = (mode: string) => ['scripts/restoreData.mjs', mode];
+
+    const wrong = await runScript(restoreArgs('write'), {
+      ...env,
+      BACKUP_PASSWORD: 'another-password-that-is-wrong',
+    });
+    expect(wrong.ok).toBe(false);
+    expect(wrong.output).toContain('Wrong BACKUP_PASSWORD');
+
+    const compare = await runScript(restoreArgs('compare'), env);
+    expect(compare.output).toContain('Would be restored: 2');
+    expect((await mockState(request)).tables.leads).toEqual([]);
+
+    const restored = await runScript(restoreArgs('write'), env);
+    expect(restored.output).toContain('Restored and checked: 2');
+    const after = await mockState(request);
+    expect(after.tables.leads).toEqual(before.tables.leads);
+    expect(after.tables.applications).toEqual(before.tables.applications);
+    expect(after.objects).toEqual(before.objects);
+    expect(after.deliveries).toEqual([]);
+
+    const again = await runScript(restoreArgs('write'), env);
+    expect(again.output).toContain('Restored and checked: 0');
+    expect(again.output).toContain('Already there: 2');
+
+    // One changed byte is detected.
+    const damaged = await readFile(file);
+    const last = damaged.length - 1;
+    damaged.writeUInt8(damaged.readUInt8(last) ^ 1, last);
+    await writeFile(file, damaged);
+    const check = await runScript(restoreArgs('check'), env);
+    expect(check.ok).toBe(false);
+    expect(check.output).toContain('damaged');
   });
 });

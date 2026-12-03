@@ -4,6 +4,7 @@ import { Magnetic } from '@/components/shared/magnetic';
 import { SpotlightCard } from '@/components/shared/spotlightCard';
 import { Link } from '@/i18n/navigation';
 import { rtlMirror } from '@/lib/utils/direction';
+import { ContentText } from '@/components/shared/contentText';
 
 interface OfferingCardProps {
   index: number;
@@ -46,8 +47,12 @@ export function OfferingCard({
 
       {badge && <div className="mb-3">{badge}</div>}
 
-      <h3 className="font-heading text-foreground text-xl font-semibold md:text-2xl">{title}</h3>
-      <p className="text-foreground/70 mt-2 text-sm leading-relaxed">{description}</p>
+      <h3 className="font-heading text-foreground text-xl font-semibold md:text-2xl">
+        <ContentText>{title}</ContentText>
+      </h3>
+      <p className="text-foreground/70 mt-2 text-sm leading-relaxed">
+        <ContentText>{description}</ContentText>
+      </p>
 
       <div className="mt-auto pt-6">
         <Link

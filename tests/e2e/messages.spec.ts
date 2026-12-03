@@ -56,4 +56,19 @@ test.describe('message catalogues', () => {
       expect(arabic.trim().length, key).toBeGreaterThan(0);
     }
   });
+
+  test('every Arabic message is translated', async () => {
+    test.skip(test.info().project.name !== 'desktop', 'File check runs once.');
+    // Brand names and language codes that stay in Latin letters.
+    const latinOnly = new Set([
+      'AjiX Technologies',
+      'AjiX <highlight>Technologies</highlight>',
+      'CRM & HRMS',
+      'EN | AR',
+    ]);
+    for (const [key, arabic] of ar) {
+      if (latinOnly.has(arabic) || !/\p{L}/u.test(arabic)) continue;
+      expect(arabic, key).toMatch(/\p{Script=Arabic}/u);
+    }
+  });
 });

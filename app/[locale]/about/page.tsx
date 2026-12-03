@@ -27,6 +27,7 @@ import { getLeadership } from '@/lib/content/team';
 import { buildPageMetadata } from '@/lib/seo/metadata';
 import { Button } from '@/components/ui/button';
 import { getCompanyProfile } from '@/lib/content/downloads';
+import { ContentText } from '@/components/shared/contentText';
 
 type AboutPageProps = {
   params: LocaleParams;
@@ -63,8 +64,8 @@ export default async function AboutPage({ params }: AboutPageProps) {
   setRequestLocale(locale);
   const t = await getTranslations('About');
   const n = await getTranslations('Navigation');
-  const leadership = getLeadership(locale);
-  const profile = getCompanyProfile(locale);
+  const leadership = await getLeadership(locale);
+  const profile = await getCompanyProfile(locale);
 
   return (
     <main id="main-content">
@@ -213,7 +214,9 @@ export default async function AboutPage({ params }: AboutPageProps) {
                   >
                     {member.name}
                   </h3>
-                  <p className="text-muted mt-1 text-sm">{member.role}</p>
+                  <p className="text-muted mt-1 text-sm">
+                    <ContentText>{member.role}</ContentText>
+                  </p>
                 </div>
               </li>
             ))}

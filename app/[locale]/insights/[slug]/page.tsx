@@ -5,6 +5,7 @@ import { Section } from '@/components/layout/section';
 import { JobSampleBadge } from '@/components/sections/careers/jobBadges';
 import { InsightList } from '@/components/sections/insights/insightCard';
 import { ContactCta } from '@/components/shared/contactCta';
+import { JsonLd } from '@/components/shared/jsonLd';
 import { PageHeader } from '@/components/shared/pageHeader';
 import { RichText } from '@/components/shared/richText';
 import { SectionHeader } from '@/components/shared/sectionHeader';
@@ -13,28 +14,30 @@ import { dynamicRoutes, staticRoutes } from '@/config/routes';
 import { resolveLocale } from '@/i18n/params';
 import { getAllInsights, getInsightBySlug, getInsightSlugs } from '@/lib/content/insights';
 import { buildPageMetadata } from '@/lib/seo/metadata';
+import { articleData } from '@/lib/seo/structuredData';
 
 type InsightPageProps = {
   params: Promise<{ locale: string; slug: string }>;
 };
 
 // Only approved posts exist; any other slug is a 404.
-export const dynamicParams = false;
+export const dynamicParams = true;
 
-export function generateStaticParams() {
-  return getInsightSlugs().map((slug) => ({ slug }));
+export async function generateStaticParams() {
+  return (await getInsightSlugs()).map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: InsightPageProps): Promise<Metadata> {
   const locale = await resolveLocale(params);
   const { slug } = await params;
-  const post = getInsightBySlug(slug, locale);
+  const post = await getInsightBySlug(slug, locale);
   if (!post) return {};
   const metadata = buildPageMetadata({
     locale,
     path: dynamicRoutes.insight(post.slug),
     title: post.title,
     description: post.excerpt,
+    seo: post.seo,
   });
   // Sample posts are never indexed.
   return post.isSample ? { ...metadata, robots: { index: false, follow: true } } : metadata;
@@ -45,7 +48,7 @@ export default async function InsightPage({ params }: InsightPageProps) {
   const locale = await resolveLocale(params);
   setRequestLocale(locale);
   const { slug } = await params;
-  const post = getInsightBySlug(slug, locale);
+  const post = await getInsightBySlug(slug, locale);
   if (!post) notFound();
 
   const t = await getTranslations('InsightsPage');
@@ -56,7 +59,7 @@ export default async function InsightPage({ params }: InsightPageProps) {
   const readingLabel = (minutes: number) =>
     t('readingTime', { count: minutes, shown: format.number(minutes, 'integer') });
 
-  const others = getAllInsights(locale)
+  const others = (await getAllInsights(locale))
     .filter((entry) => entry.slug !== post.slug)
     .slice(0, 3)
     .map((entry) => ({
@@ -74,10 +77,12 @@ export default async function InsightPage({ params }: InsightPageProps) {
 
   return (
     <main id="main-content">
+      {!post.isSample && <JsonLd data={articleData(post, locale)} />}
       <PageHeader
         breadcrumbs={[{ label: n('insights'), href: staticRoutes.insights }, { label: post.title }]}
         eyebrow={t(`categories.${post.category}`)}
         title={post.title}
+        englishOnly={Boolean(post.lang)}
         description={post.excerpt}
         meta={post.isSample ? <JobSampleBadge label={t('sampleBadge')} /> : undefined}
         note={

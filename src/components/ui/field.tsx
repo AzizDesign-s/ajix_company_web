@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { cloneElement, isValidElement, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils/cn';
 
@@ -10,6 +10,14 @@ interface FieldProps {
   hint?: string;
   required?: boolean;
   className?: string;
+}
+
+// Screen readers announce "required" (the * is visual only). File inputs do
+// not support aria-required.
+function withRequired(control: ReactNode): ReactNode {
+  if (!isValidElement<{ type?: string; 'aria-required'?: boolean }>(control)) return control;
+  if (control.props.type === 'file') return control;
+  return cloneElement(control, { 'aria-required': true });
 }
 
 /**
@@ -39,7 +47,7 @@ export function Field({ id, label, children, error, hint, required, className }:
         </p>
       )}
 
-      {children}
+      {required ? withRequired(children) : children}
 
       {/* Announced as it appears, so screen-reader users hear the problem
           without re-traversing the form. */}
@@ -56,4 +64,4 @@ export function describedBy(id: string, hasHint: boolean, hasError: boolean): st
 }
 
 export const controlClasses =
-  'border-border bg-card text-foreground placeholder:text-muted/70 focus-visible:ring-ring aria-[invalid=true]:border-danger w-full rounded-lg border px-4 py-3 text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60';
+  'border-border bg-card text-foreground placeholder:text-muted focus-visible:ring-ring aria-[invalid=true]:border-danger w-full rounded-lg border px-4 py-3 text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60';
